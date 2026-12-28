@@ -43,7 +43,7 @@
     if (performance.now() < lockedUntil) {paint(); return;}
     let active = fallback;
     const line = (header?.getBoundingClientRect().bottom || 76) + 70;
-    for (const {a, section} of local) if (section.getBoundingClientRect().top <= line) active = a;
+    for (const {a, section} of local) if (!section.hidden && !a.hidden && section.getBoundingClientRect().top <= line) active = a;
     select(active);
   }
   function schedule() {if (!frame) frame = requestAnimationFrame(sync);}

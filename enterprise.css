@@ -3,3 +3,12 @@
 @media print{.e-header,.e-sidebar,#notice,.e-content>h1,.e-content button{display:none}.e-layout{display:block}.e-main{padding:0}}
 
 .e-print-sheet{display:none}@media print{body.print-document>*:not(.e-print-sheet){display:none!important}body.print-document .e-print-sheet{display:block!important;color:#111;padding:30px;background:white}.e-print-sheet h1{font-size:24pt;margin-bottom:24px}.e-print-sheet p{white-space:pre-wrap;font-size:12pt;line-height:1.7;color:#111}}
+
+.e-custom-preview{display:grid;gap:8px;padding:20px;border:2px solid;background:var(--soft);margin-top:12px}
+.e-custom-preview img,.e-media-preview{max-width:200px;max-height:125px;object-fit:contain;border-radius:8px;background:white}
+.e-copy-field{padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.e-copy-field summary{cursor:pointer;font-weight:700;text-transform:capitalize}
+.e-copy-field textarea{min-height:80px;width:100%;resize:vertical}
+.e-check{display:flex;align-items:center;gap:10px;text-transform:capitalize;padding:7px 0}
+.e-check input{width:19px;height:19px;accent-color:var(--brand)}
+.e-form input[type=color]{width:100%;height:42px}

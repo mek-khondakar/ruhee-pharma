@@ -11,3 +11,8 @@ GitHub Pages publishes the main branch root. The homepage contains category link
 The Pages deployment is static. Staff login, inventory writes, partner approval, private tracking and automated external notifications require separately configured Node.js/SQLite hosting. Do not place customer data, credentials or private databases in this public repository. Quotations on the static site prepare email or WhatsApp; they are not automatically submitted.
 
 Developed by Yeasin Khondaker.
+
+## 5.2 — Full backend and Website Editor (deployment-ready source)
+The Node.js 24 + SQLite backend is now included in `backend/`. Start with `npm start` after privately setting your owner password. The staff workspace includes a versioned bilingual Website Editor, with logo, banner, colors, contact settings and section visibility, draft/publish and publication history. See [backend setup and deployment](backend/README.md).
+
+**Hosting status:** GitHub Pages remains static and cannot execute this server or persist database edits. The backend must be deployed separately to a persistent HTTPS host. No passwords, live database, customer records or private secrets are included. Run `npm test` for isolated API/database regression.

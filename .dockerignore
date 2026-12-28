@@ -1,0 +1,8 @@
+.git
+.github
+.env*
+**/private-data
+**/*.sqlite*
+**/*.db*
+**/node_modules
+preview-5.1

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mek-khondakar.github.io/ruhee-pharma/sitemap.xml

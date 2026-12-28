@@ -8,7 +8,7 @@
  ].map(([productId,name],i)=>({productId,name,image:'assets/hero-'+(i+1)+'.webp'}));
  const standard={enabled:true,autoplay:true,interval:5,slides:defaults};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let items=[],index=0,auto=true,interval=5000,timer=0,hover=false,focused=false,touch=null,swiped=false,animation=null;
+ let items=[],index=0,auto=true,interval=5000,timer=0,hover=false,focused=false,touch=null,swiped=false,animation=null,ghost=null,ghostMotion=null;
  const lang=()=>document.documentElement.lang==='fr';
  const label=(en,fr)=>lang()?fr:en;
  function labels(){
@@ -22,10 +22,13 @@
   if(!items.length)return;
   const p=items[index],url='products.html?q='+encodeURIComponent(p.name)+'#catalogue';
   link.href=caption.href=url;link.setAttribute('aria-label',p.name+' — '+label('View in catalogue','Voir au catalogue'));
+  animation?.cancel();ghostMotion?.cancel();ghost?.remove();
+  if(direction&&!reduced.matches&&pack.complete&&pack.naturalWidth){ghost=pack.cloneNode(false);ghost.removeAttribute('id');ghost.className='rp-hero-ghost';ghost.alt='';ghost.setAttribute('aria-hidden','true');stage.append(ghost);const outgoing=ghost;ghostMotion=outgoing.animate([{transform:'translateX(0) scale(1)',opacity:1},{transform:'translateX('+(-direction*115)+'px) scale(.93)',opacity:0}],{duration:520,easing:'cubic-bezier(.4,0,.25,1)',fill:'forwards'});ghostMotion.finished.then(()=>outgoing.remove(),()=>outgoing.remove())}
   pack.src=p.image;pack.alt=p.name;caption.textContent=p.name+' →';status.textContent=(index+1)+' / '+items.length;
   status.setAttribute('aria-label',label('Slide ','Diapositive ')+(index+1)+' / '+items.length);
+  for(const i of [-1,1]){const upcoming=items[(index+i+items.length)%items.length];if(upcoming?.image){const preload=new Image();preload.src=upcoming.image}}
   const single=items.length<2;prev.disabled=next.disabled=pause.disabled=single;labels();
-  animation?.cancel();if(direction&&!reduced.matches&&typeof link.animate==='function')animation=link.animate([{transform:'translateX('+direction*55+'px)',opacity:.12},{transform:'translateX(0)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'});
+  if(direction&&!reduced.matches&&typeof pack.animate==='function')animation=pack.animate([{transform:'translateX('+direction*115+'px) scale(.93)',opacity:0},{transform:'translateX(0) scale(1)',opacity:1}],{duration:560,easing:'cubic-bezier(.2,.75,.25,1)'});
  }
  function move(direction,manual=true){if(items.length<2)return;index=(index+direction+items.length)%items.length;status.setAttribute('aria-live',manual?'polite':'off');render(direction);schedule();}
  function apply(settings,products){

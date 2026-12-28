@@ -1,5 +1,6 @@
 import {defaults} from './defaults.js';
 import {assets} from './assets.js';
+import {emailConfig,buildEmails,deliverEmail} from './email.js';
 const BASE=Deno.env.get('SUPABASE_URL')||'';
 const SERVICE=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||Object.values(JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')||'{}'))[0]||'';
 const ORIGIN='https://mek-khondakar.github.io';
@@ -28,7 +29,33 @@ const list=async(kind)=>{let all=[];for(let offset=0;;offset+=500){const batch=a
 const get=async(kind,id)=>{const rows=await db('rp_records?kind=eq.'+enc(kind)+'&id=eq.'+enc(id)+'&select=record&limit=1');return rows[0]?.record||null};
 const put=(kind,id,record)=>db('rp_records?on_conflict=kind,id','POST',{kind,id,record,updated:now()},'resolution=merge-duplicates,return=minimal');
 const audit=(action,target)=>put('audit',crypto.randomUUID(),{at:now(),action,target});
-const queue=(event,reference,payload={})=>{const id=crypto.randomUUID();return put('outbox',id,{id,event,reference,payload,status:'pending',at:now()})};
+const mailSettings=()=>emailConfig(k=>Deno.env.get(k));
+async function dispatchEmail(r){
+ const cfg=mailSettings();if(!cfg)return {configured:false,status:'pending'};
+ if(!['inquiry_received','request_received'].includes(r.event))return {configured:true,status:'unsupported'};
+ const record=await get(r.event==='inquiry_received'?'inquiry':'request',r.reference);
+ const names=new Map(r.event==='request_received'?(await products()).map(p=>[p.id,p.name]):[]);
+ const messages=buildEmails(r.event,r.reference,record,names,cfg);
+ if(!messages.length)return {configured:true,status:'unsupported'};
+ const delivery={...(r.delivery||{})},day=Math.floor(Date.now()/86400000),hour=Math.floor(Date.now()/3600000);
+ for(const m of messages){
+  if(['accepted','unknown','sending'].includes(delivery[m.kind]?.status))continue;
+  if(!await rpc('rp_rate',{p_key:'mail:attempt:'+r.id+':'+m.kind,p_bucket:hour,p_max:1}))continue;
+  if(!await rpc('rp_rate',{p_key:'mail:daily',p_bucket:day,p_max:250})){delivery[m.kind]={status:'quota'};continue}
+  if(m.kind==='customer'&&!await rpc('rp_rate',{p_key:'mail:customer:'+await hash(m.to.toLowerCase()),p_bucket:day,p_max:3})){delivery[m.kind]={status:'rate_limited'};continue}
+  delivery[m.kind]={status:'sending',at:now()};await put('outbox',r.id,{...r,delivery,status:'pending'});
+  delivery[m.kind]={...await deliverEmail(cfg,m),at:now()};await put('outbox',r.id,{...r,delivery,status:'pending'});
+ }
+ const status=messages.every(m=>delivery[m.kind]?.status==='accepted')?'accepted':'pending';
+ await put('outbox',r.id,{...r,delivery,status});return {configured:true,status};
+}
+async function queue(event,reference,payload={}){
+ const id=crypto.randomUUID(),record={id,event,reference,payload,status:'pending',at:now()};await put('outbox',id,record);
+ if(mailSettings()&&['inquiry_received','request_received'].includes(event)){
+  const work=dispatchEmail(record).catch(()=>console.error('Email queue dispatch failed'));
+  if(typeof EdgeRuntime!=='undefined'&&typeof EdgeRuntime.waitUntil==='function')EdgeRuntime.waitUntil(work);else await work;
+ }
+}
 async function getActor(req){
  const token=req.headers.get('Authorization');
  if(!token||!token.startsWith('Bearer '))return null;
@@ -65,7 +92,7 @@ const withoutHash=({code_hash,...r})=>r;
 const reference=prefix=>prefix+'-'+random(8).toUpperCase();
 async function publicRoute(route,method,b,req){
  if(method==='GET'){
-  if(route==='health')return {service:'ruhee5',version:'5.2',adminConfigured:true,backend:'supabase'};
+  if(route==='health')return {service:'ruhee5',version:'5.2',adminConfigured:true,backend:'supabase',emailConfigured:!!mailSettings()};
   if(route==='website'){const r=await site();return {config:withSlider(r.published),revision:r.published_revision}}
   if(route==='catalogue-full')return {products:await products(true),categories:await categories()};
   if(route==='catalogue')return products(true);
@@ -153,7 +180,7 @@ async function adminRoute(route,method,b,a){
  }
  if(key==='shipments'){if(read)return list('shipment');check(write&&await get('document',b.reference)&&['preparing','dispatched','delivered','cancelled'].includes(b.status)&&str(b.carrier||'',0,100)&&str(b.tracking||'',0,100));const r={reference:b.reference,status:b.status,carrier:b.carrier||'',tracking:b.tracking||'',updated:now()};await put('shipment',b.reference,r);await queue('shipment_status',b.reference,{status:b.status});await audit('shipment_status',b.reference);return r}
  if(key==='content'){if(read)return list('content');check(write&&['news','job','document','policy','company'].includes(b.kind)&&str(b.titleFr,2,150)&&str(b.titleEn,2,150)&&str(b.bodyFr,2,3000)&&str(b.bodyEn,2,3000));const id=b.id||random(8);check(safeId(id));await put('content',id,{id,kind:b.kind,titleFr:b.titleFr,titleEn:b.titleEn,bodyFr:b.bodyFr,bodyEn:b.bodyEn,published:b.published===true});await audit('content_saved',id);return {id}}
- if(key==='outbox'){if(read)return (await list('outbox')).sort((x,y)=>y.at.localeCompare(x.at)).slice(0,500);const r=await get('outbox',String(b.id));check(write&&r);if(b.action==='dispatch')fail(503,'No authorized external webhook is configured');check(b.action==='acknowledge');await put('outbox',String(b.id),{...r,status:'acknowledged'});await audit('notification_acknowledged',String(b.id));return {ok:true}}
+ if(key==='outbox'){if(read)return (await list('outbox')).sort((x,y)=>y.at.localeCompare(x.at)).slice(0,500);const r=await get('outbox',String(b.id));check(write&&r);if(b.action==='dispatch'){if(!mailSettings())fail(503,'Email service is not activated. Configure verified sender and server secrets.');check(['inquiry_received','request_received'].includes(r.event),'No email template for this event');const result=await dispatchEmail(r);await audit('notification_attempt',r.id);return result;}check(b.action==='acknowledge');await put('outbox',String(b.id),{...r,status:'acknowledged'});await audit('notification_acknowledged',String(b.id));return {ok:true}}
  if(key==='export'&&read)return {products:await products(),categories:await categories(),inventory:await db('rp_stock?select=*'),documents:await list('document'),shipments:await list('shipment')};
  fail(404,'Not found');
 }

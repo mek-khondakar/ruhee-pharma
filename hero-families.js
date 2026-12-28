@@ -1,6 +1,7 @@
 /* Featured family artwork; existing validated product/image fields remain compatible with the server. */
 (() => {
  'use strict';
+ if(window.RuheeFamilies)return;
  const families=[
   {key:'runate',productId:'runate-120-mg',image:'assets/hero-4.webp',en:'RUNATE Family',fr:'Gamme RUNATE',q:'RUNATE',members:[30,60,90,120,150,180,240].map(n=>'runate-'+n+'-mg')},
   {key:'rucef',productId:'rucef-1-g',image:'assets/hero-2.webp',en:'RUCEF Family',fr:'Gamme RUCEF',q:'Rucef',members:['rucef-1-g','rucef-s-750-mg','rucef-s-1-5-g']},

@@ -1,0 +1,32 @@
+/* Soft glass surfaces and restrained pointer-only card motion. */
+:where(.corporate-home,.corporate-products) .about-feature,
+.about-card,.service,.v5-panel,.contact-card,.enquiry,.category,.product-card,.stat{
+ transition:transform .28s cubic-bezier(.2,.7,.25,1),box-shadow .28s,border-color .28s,background-color .28s;
+}
+@media (hover:hover) and (pointer:fine){
+ :is(.about-feature,.about-card,.service,.v5-panel,.contact-card,.enquiry,.category,.product-card):hover{
+  transform:translateY(-4px);border-color:var(--brand);
+  box-shadow:0 12px 28px color-mix(in srgb,var(--brand) 17%,transparent),0 2px 6px #001a2912;
+ }
+ .stat:hover{background:color-mix(in srgb,var(--surface) 89%,var(--brand));}
+}
+:is(.about-feature,.about-card,.service,.v5-panel,.contact-card,.enquiry,.category,.product-card):focus-within{border-color:var(--brand)}
+#enquiryForm{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 95%,var(--brand)),var(--surface) 75%);border:1px solid color-mix(in srgb,var(--line) 60%,var(--brand));box-shadow:0 8px 28px #062e5012,inset 0 1px 0 #ffffff24}
+@supports(backdrop-filter:blur(12px)){#enquiryForm{backdrop-filter:blur(12px) saturate(130%)}}
+#enquiryForm .field input:focus,#enquiryForm .field textarea:focus{outline:2px solid color-mix(in srgb,var(--brand) 65%,transparent);outline-offset:2px}
+#enquiryForm .direct-send{flex:1 0 100%;min-height:48px;justify-content:center;font-size:1rem;gap:9px}
+#enquiryForm .enquiry-actions .secondary{flex:1 1 128px;min-height:43px;justify-content:center}
+#enquiryForm .direct-status{padding:12px 14px;margin:0;border-radius:10px;background:var(--accent);color:var(--brand-ink);overflow-wrap:anywhere;font-weight:650}
+#enquiryForm .direct-status.is-error{background:var(--surface);color:var(--ink);border:1px solid #d98043}
+.contact-transfer[hidden],.direct-status[hidden]{display:none!important}
+.contact-transfer{position:absolute;inset:0;z-index:3;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(10px);pointer-events:none}
+.transfer-corner{position:absolute;width:75%;height:75%;border:2px solid color-mix(in srgb,var(--brand) 72%,white);background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 27%,transparent),transparent 70%);box-shadow:0 0 28px color-mix(in srgb,var(--brand) 46%,transparent);border-radius:22px;animation:rp-corner-in .65s cubic-bezier(.2,.7,.25,1) both}
+.transfer-corner.corner-start{top:-28%;left:-24%;--corner-x:-65%;--corner-y:-65%}
+.transfer-corner.corner-end{bottom:-28%;right:-24%;--corner-x:65%;--corner-y:65%;transform:rotate(180deg)}
+@keyframes rp-corner-in{from{translate:var(--corner-x) var(--corner-y);opacity:0}to{translate:0 0;opacity:1}}
+.transfer-core{position:relative;display:grid;justify-items:center;gap:13px;text-align:center;padding:24px;max-width:90%;color:var(--brand-ink);font-weight:750;animation:rp-transfer .45s .12s both}
+.transfer-icon{display:grid;place-items:center;width:74px;height:74px;border:1px solid var(--brand);border-radius:22px;font-size:2.1rem;background:var(--accent);box-shadow:0 0 28px color-mix(in srgb,var(--brand) 35%,transparent)}
+.is-success .transfer-icon{animation:rp-transfer .35s both}
+@keyframes rp-transfer{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+#enquiryForm.is-sending{transform:none}
+@media(prefers-reduced-motion:reduce){.transfer-corner,.transfer-core,.is-success .transfer-icon{animation:none!important}:is(.about-feature,.about-card,.service,.v5-panel,.contact-card,.enquiry,.category,.product-card,.stat){transition:none!important;transform:none!important}}

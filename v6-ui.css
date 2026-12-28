@@ -17,7 +17,7 @@
 .rp-cart-access{position:relative;display:flex;align-items:center;gap:6px;justify-content:center;min-height:42px;padding:7px 9px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:11px;font-weight:750;text-decoration:none;white-space:nowrap;flex:none;cursor:pointer}
 .rp-cart-access:hover,.rp-cart-access:focus-visible{border-color:var(--brand);background:var(--accent)}
 .rp-cart-glyph{font-size:1.05rem}.rp-cart-label{font-size:.83rem}.rp-cart-count{display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;background:var(--brand);color:#fff;border-radius:999px;font-size:.72rem;font-weight:800}
-@media(max-width:1120px){.rp-cart-access{position:fixed;left:16px;right:auto;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:var(--shadow);padding:10px;min-height:48px;background:var(--surface)}.rp-cart-label{display:none}}
+@media(max-width:800px){.rp-cart-access{position:fixed;left:16px;right:auto;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:var(--shadow);padding:10px;min-height:48px;background:var(--surface)}.rp-cart-label{display:none}}
 @media(max-width:560px){.rp-cart-access{left:12px;right:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px))}}
 #businessDialog.rp-cart-drawer{margin:0 0 0 auto;max-height:100dvh;height:100dvh;max-width:min(100%,520px);width:100%;border-radius:20px 0 0 20px;overflow:auto;animation:rp-drawer-in .3s cubic-bezier(.2,.7,.2,1);overscroll-behavior:contain}
 #businessDialog.rp-cart-drawer .dialog-header{position:sticky;top:0;z-index:3;background:var(--surface)}
@@ -32,7 +32,8 @@
 @media(max-width:560px){#businessDialog.rp-cart-drawer{max-width:100%;border-radius:0}.rp-cart-line{grid-template-columns:52px minmax(0,1fr) auto;gap:8px;padding:9px}.rp-cart-line img{width:52px;height:60px}.rp-cart-form .hero-actions{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#businessDialog.rp-cart-drawer,.rp-cart-success{animation:none}}
 
-@media(min-width:1121px) and (max-width:1250px){.rp-cart-label{display:none}.header .tools{gap:6px}}
+@media(min-width:801px) and (max-width:1250px){.rp-cart-label{display:none}.header .tools{gap:8px}.header .rp-cart-access{min-width:48px;padding:7px 8px}}
+@media(min-width:801px) and (max-width:900px){.header .nav{gap:8px}.header .navlinks{gap:6px}.header .navlinks a,.header #moreNav summary{font-size:.76rem}.header .logo img{width:120px}.header .tools{gap:6px}.header .language button{min-width:34px}}
 /* Explicit track height prevents portrait intrinsic image size stretching the stage. */
 .rp-hero-slider{--rp-stage-height:clamp(210px,24vw,292px);grid-template-rows:auto var(--rp-stage-height) auto auto;align-content:center}
 .rp-hero-stage{height:var(--rp-stage-height);min-height:0;display:flex;align-items:center;justify-content:center}

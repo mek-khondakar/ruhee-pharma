@@ -9,7 +9,7 @@ if(productPage){cart.type='button';cart.addEventListener('click',()=>show5('rfq'
 const glyph=document.createElement('span');glyph.className='rp-cart-glyph';glyph.setAttribute('aria-hidden','true');glyph.textContent='🛒';
 const label=document.createElement('span');label.className='rp-cart-label';
 const badge=document.createElement('span');badge.className='rp-cart-count';
-cart.append(glyph,label,badge);const narrow=matchMedia('(max-width:1120px)');function place(){if(narrow.matches)document.body.append(cart);else document.querySelector('.header .tools').prepend(cart)}narrow.addEventListener('change',place);place();
+cart.append(glyph,label,badge);const narrow=matchMedia('(max-width:800px)');function place(){if(narrow.matches)document.body.append(cart);else document.querySelector('.header .tools .language').after(cart)}narrow.addEventListener('change',place);place();
 let previous=-1;
 function update(){const n=count();label.textContent=lang('Cart','Panier');badge.textContent=String(n);cart.setAttribute('aria-label',lang('Request cart','Panier de demande')+' ('+n+')');if(previous>=0&&n>previous&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cart.animate?.([{transform:'scale(1)'},{transform:'scale(1.10)'},{transform:'scale(1)'}],{duration:420})}previous=n;const mobile=document.getElementById('mobileRFQ');if(mobile)mobile.setAttribute('aria-label',lang('Request cart','Panier de demande')+' ('+n+')')}
 window.addEventListener('storage',update);window.addEventListener('pageshow',update);document.addEventListener('ruhee:cart',update);new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['lang']});update();

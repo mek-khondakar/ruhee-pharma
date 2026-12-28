@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /ruhee-pharma/admin.html
+Disallow: /ruhee-pharma/preview-5.1/
 Sitemap: https://mek-khondakar.github.io/ruhee-pharma/sitemap.xml

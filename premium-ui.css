@@ -65,3 +65,25 @@
 .footer .rp61-developer:hover,.footer .rp61-developer:focus-visible{color:#66dfd0;background:rgba(102,223,208,.1);box-shadow:0 0 12px rgba(102,223,208,.12);text-decoration:none}
 .footer .rp61-developer:hover::after,.footer .rp61-developer:focus-visible::after{transform:scaleX(1)}
 @media(prefers-reduced-motion:reduce){.footer .rp61-developer,.footer .rp61-developer::after{transition:none}}
+
+/* Minimal featured slider: glass caption, soft indicators and no visible transport buttons. */
+:root .rp-hero-slider .rp-hero-caption,
+:root[data-theme=dark] .rp-hero-slider .rp-hero-caption{
+ display:inline-flex;align-items:center;justify-content:center;justify-self:center;
+ max-width:100%;min-height:36px;padding:8px 20px;border-radius:15px;
+ background:linear-gradient(135deg,rgba(14,65,79,.68),rgba(5,47,62,.78));
+ color:#f7ffff;border:1px solid rgba(255,255,255,.53);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 7px 20px rgba(12,59,70,.13);
+ backdrop-filter:blur(14px) saturate(135%);-webkit-backdrop-filter:blur(14px) saturate(135%);
+ text-shadow:0 1px 2px rgba(3,32,44,.25);transition:background .22s,box-shadow .22s;
+}
+:root .rp-hero-slider .rp-hero-caption:hover,:root .rp-hero-slider .rp-hero-caption:focus-visible{
+ background:linear-gradient(135deg,rgba(14,65,79,.78),rgba(5,47,62,.86));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 8px 22px rgba(12,59,70,.22);
+}
+:root .rp-hero-slider .rp-hero-controls{min-height:0;line-height:1.2;font-size:.75rem;color:#153b4c;opacity:.72}
+.rp-hero-slider .rp61-dots{opacity:.55}
+.rp-hero-slider .rp61-dots:focus-within{opacity:.85}
+.rp-hero-slider .rp61-progress{opacity:.5}
+.rp-hero-slider .rp61-slide-meta{gap:2px}
+@media(prefers-reduced-motion:reduce){:root .rp-hero-slider .rp-hero-caption{transition:none}}

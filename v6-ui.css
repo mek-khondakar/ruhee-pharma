@@ -33,3 +33,10 @@
 @media(prefers-reduced-motion:reduce){#businessDialog.rp-cart-drawer,.rp-cart-success{animation:none}}
 
 @media(min-width:1121px) and (max-width:1250px){.rp-cart-label{display:none}.header .tools{gap:6px}}
+/* Explicit track height prevents portrait intrinsic image size stretching the stage. */
+.rp-hero-slider{--rp-stage-height:clamp(210px,24vw,292px);grid-template-rows:auto var(--rp-stage-height) auto auto;align-content:center}
+.rp-hero-stage{height:var(--rp-stage-height);min-height:0;display:flex;align-items:center;justify-content:center}
+.rp-hero-link{display:flex;align-items:center;justify-content:center;height:var(--rp-stage-height);min-width:0;min-height:0}
+.rp-hero-link img,.rp-hero-ghost{width:min(93%,360px);height:var(--rp-stage-height);max-height:var(--rp-stage-height);min-height:0;min-width:0;object-fit:contain;flex:none}
+@media(max-width:800px){.rp-hero-slider{--rp-stage-height:220px}}
+@media(max-width:560px){.rp-hero-slider{--rp-stage-height:210px}}

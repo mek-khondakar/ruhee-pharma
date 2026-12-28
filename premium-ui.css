@@ -57,3 +57,11 @@
 .enterprise .e-content :where(input,select,textarea){max-width:100%}
 @media(max-width:800px){.v5-bottom .rp61-mobile-badge[hidden]{display:none}}
 @media print{.rp61-warehouse,.v5-bottom,.rp-cart-access{display:none!important}}
+
+/* Footer developer link: accessible text, subtle glass hover and animated underline. */
+.footer .rp61-credit{display:inline;line-height:2}
+.footer .rp61-developer{display:inline-block;position:relative;color:inherit;font-weight:700;padding:2px 5px;border-radius:6px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:currentColor;transition:color .2s,background .2s,box-shadow .2s}
+.footer .rp61-developer::after{content:"";position:absolute;left:5px;right:5px;bottom:3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+.footer .rp61-developer:hover,.footer .rp61-developer:focus-visible{color:#66dfd0;background:rgba(102,223,208,.1);box-shadow:0 0 12px rgba(102,223,208,.12);text-decoration:none}
+.footer .rp61-developer:hover::after,.footer .rp61-developer:focus-visible::after{transform:scaleX(1)}
+@media(prefers-reduced-motion:reduce){.footer .rp61-developer,.footer .rp61-developer::after{transition:none}}

@@ -3,7 +3,7 @@
   'use strict';
   if(location.protocol==='file:')return;
   const home=document.body.classList.contains('corporate-home');
-  const api=async p=>{const r=await fetch('/api/'+p,{cache:'no-store'});if(!r.ok)throw Error('Backend unavailable');return r.json()};
+  const api=async p=>{const r=await window.RuheeBackend.request('/api/'+p,{cache:'no-store'});if(!r.ok)throw Error('Backend unavailable');return r.json()};
   const text=(s,v)=>document.querySelectorAll(s).forEach(e=>e.textContent=v);
   let publications=[];
   const previousLocalize=localize;

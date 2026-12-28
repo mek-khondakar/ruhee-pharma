@@ -17,9 +17,11 @@ with tempfile.TemporaryDirectory() as t:
  def otp(secret):
   key=base64.b32decode(secret);h=hmac.new(key,struct.pack('>Q',int(time.time())//30),hashlib.sha1).digest();off=h[-1]&15;return f'{(struct.unpack(">I",h[off:off+4])[0]&0x7fffffff)%1000000:06d}'
  try:
-  for _ in range(40):
+  for _ in range(150):
    try:req(public,'/api/health');break
-   except OSError:time.sleep(.1)
+   except OSError:
+    if proc.poll() is not None:raise RuntimeError(proc.stderr.read().decode())
+    time.sleep(.1)
   orig=req(public,'/api/catalogue-full');assert len(orig['products'])==39 and len(orig['categories'])==9
   E('products',expect=401,op=public)
   req(owner,'/api/admin/login',{'username':'owner','password':'TestOnly-Owner-Password-2026'})

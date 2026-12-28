@@ -16,3 +16,6 @@ Developed by Yeasin Khondaker.
 The Node.js 24 + SQLite backend is now included in `backend/`. Start with `npm start` after privately setting your owner password. The staff workspace includes a versioned bilingual Website Editor, with logo, banner, colors, contact settings and section visibility, draft/publish and publication history. See [backend setup and deployment](backend/README.md).
 
 **Hosting status:** GitHub Pages remains static and cannot execute this server or persist database edits. The backend must be deployed separately to a persistent HTTPS host. No passwords, live database, customer records or private secrets are included. Run `npm test` for isolated API/database regression.
+
+## Supabase hosted backend
+The production GitHub Pages site now uses the Ruhee Pharma Supabase Free project via a public, publishable API configuration and server-authorized Edge Function. The old Node/SQLite backend remains available for local deployment. Website changes publish from the admin workspace to PostgreSQL and are fetched by the same public URLs on page load. See [Supabase setup and scope](supabase/README.md).

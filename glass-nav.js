@@ -7,6 +7,11 @@
   const home = document.body.classList.contains('corporate-home');
   const fallback = nav.querySelector(home ? '[data-i="home"]' : '[data-i="products"]');
   const more = nav.querySelector('details');
+  function closeMore(restoreFocus = false) {
+    if (!more?.open) return;
+    more.open = false;
+    if (restoreFocus) more.querySelector('summary')?.focus();
+  }
   const marker = document.createElement('span');
   marker.className = 'glass-indicator';
   marker.setAttribute('aria-hidden', 'true');
@@ -56,7 +61,9 @@
   nav.addEventListener('focusout', () => {focus=null;paint();});
   nav.addEventListener('click', e => {
     const a=e.target.closest('a');
-    if (!a || !entries.includes(a) || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (!a || !entries.includes(a)) return;
+    closeMore();
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     hover=null;focus=null;
     if (a.getAttribute('href').startsWith('#')) {
       lockedUntil=performance.now()+1100;
@@ -64,17 +71,19 @@
       setTimeout(schedule,1150);
     }
   });
+  document.addEventListener('click', e => {if (more?.open && !more.contains(e.target)) closeMore();});
+  document.addEventListener('keydown', e => {if (e.key === 'Escape' && more?.open) closeMore(more.contains(document.activeElement));});
   function resetLock(){lockedUntil=0;schedule();}
   window.addEventListener('wheel',resetLock,{passive:true});
   window.addEventListener('touchstart',resetLock,{passive:true});
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('hashchange',schedule);
-  window.addEventListener('pageshow',resetLock);
+  window.addEventListener('pageshow',()=>{closeMore();resetLock();});
   if ('ResizeObserver' in window) new ResizeObserver(paint).observe(nav);
-  // The existing menu script controls open/closed state; it is not replaced.
+  // Keep the nested dropdown in sync with the existing mobile navigation.
   const menu = document.querySelector('#menuButton');
-  if (menu) new MutationObserver(paint).observe(menu,{attributes:true,attributeFilter:['aria-expanded']});
+  if (menu) new MutationObserver(()=>{if(menu.getAttribute('aria-expanded')==='false')closeMore();paint();}).observe(menu,{attributes:true,attributeFilter:['aria-expanded']});
   if(document.fonts) document.fonts.ready.then(paint);
   sync();
 })();

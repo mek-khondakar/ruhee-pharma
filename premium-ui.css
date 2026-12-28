@@ -87,3 +87,9 @@
 .rp-hero-slider .rp61-progress{opacity:.5}
 .rp-hero-slider .rp61-slide-meta{gap:2px}
 @media(prefers-reduced-motion:reduce){:root .rp-hero-slider .rp-hero-caption{transition:none}}
+
+
+/* Same fixed 2:1 artwork frame for all six product families, regardless of carton count. */
+.rp-hero-stage .rp-family-pack{width:min(100%,580px);height:var(--rp-stage-height);max-width:100%;max-height:var(--rp-stage-height);object-fit:contain;object-position:center;filter:none}
+.rp-hero-stage .rp-hero-ghost.rp-family-pack{width:min(100%,580px);max-width:100%}
+.rp-hero-stage .rp-hero-link{width:100%}

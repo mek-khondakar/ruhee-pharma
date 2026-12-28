@@ -25,7 +25,8 @@ async function renderWebsiteEditor(root){
     }));
   }
   const slider=section('Homepage medicine slider','Choose which catalogue products appear in the hero, in what order, and how quickly they rotate. Changes become public only after Save draft and Publish.');
-  const sliderState=structuredClone(d.heroSlider||{enabled:true,autoplay:true,interval:5,slides:['allerdine','clavumox-625-mg','prednicort','runate-60-mg','xalanop'].map((productId,i)=>({productId,image:'assets/hero-'+(i+1)+'.webp'}))});
+  const familyAPI=window.RuheeFamilies;
+  const sliderState=familyAPI.normalize(d.heroSlider);
   const allProducts=await E('products').catch(()=>[]);
   const sliderProducts=new Map(allProducts.map(p=>[p.id,p]));
   const checkField=(label,value)=>{const w=el('label',undefined,'e-check'),b=el('input');b.type='checkbox';b.checked=value;w.append(b,el('span',label));slider.append(w);return b};
@@ -40,11 +41,11 @@ async function renderWebsiteEditor(root){
       const row=el('article',undefined,'e-item e-hero-slide');row.append(el('h3','Slide '+(index+1)));
       const choices=allProducts.map(p=>[p.id,p.name+(p.archived?' (archived)':'')]);if(!sliderProducts.has(slide.productId))choices.unshift([slide.productId,slide.productId+' (existing)']);
       const picker=select('Catalogue product','heroProduct'+index,choices,slide.productId);row.append(picker);
-      const productSelect=picker.querySelector('select');const picture=el('img');picture.className='e-media-preview';picture.src=slide.image;picture.alt=sliderProducts.get(slide.productId)?.name||slide.productId;
-      const imageOptions=[...new Set([slide.image,...(sliderProducts.get(slide.productId)?.photos||[])])];
-      const imagePicker=select('Slide image','heroImage'+index,imageOptions.map((url,i)=>[url,i===0?'Current slide image':'Catalogue image '+i]),slide.image);row.append(imagePicker,picture);
+      const productSelect=picker.querySelector('select');const picture=el('img');picture.className='e-media-preview';picture.src=familyAPI.preview(slide);picture.alt=familyAPI.resolve(slide)?.en||sliderProducts.get(slide.productId)?.name||slide.productId;
+      const preset=familyAPI.families.find(f=>f.productId===slide.productId);const imageOptions=[...new Set([slide.image,...(preset?[preset.image]:[]),...(sliderProducts.get(slide.productId)?.photos||[])])];
+      const imagePicker=select('Slide image','heroImage'+index,imageOptions.map((url,i)=>[url,familyAPI.resolve({productId:slide.productId,image:url})?.en||(i===0?'Current slide image':'Catalogue image '+i)]),slide.image);row.append(imagePicker,picture);
       productSelect.onchange=()=>{const selected=sliderProducts.get(productSelect.value);if(!selected?.photos?.length){paintSlides();return}if(sliderState.slides.some((x,i)=>i!==index&&x.productId===selected.id)){msg('This product already has a slide. Choose another one.');paintSlides();return}slide.productId=selected.id;slide.image=selected.photos[0];changed();paintSlides()};
-      imagePicker.querySelector('select').onchange=e=>{slide.image=e.target.value;picture.src=slide.image;changed()};
+      imagePicker.querySelector('select').onchange=e=>{slide.image=e.target.value;picture.src=familyAPI.preview(slide);changed()};
       const file=el('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Upload image for slide '+(index+1));row.append(file,btn('Upload slide image',async()=>{const selected=file.files[0];if(!selected||selected.size>2000000)throw Error('Choose a PNG, JPEG or WebP file under 2 MB.');const bytes=new Uint8Array(await selected.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));const r=await E('media',{data:btoa(binary)});slide.image=r.url;changed();paintSlides();msg('Slide image uploaded. Save the draft to use it.')}));
       const buttons=el('div',undefined,'e-hero-actions');
       const up=btn('Move up',()=>{[sliderState.slides[index-1],sliderState.slides[index]]=[sliderState.slides[index],sliderState.slides[index-1]];changed();paintSlides()});up.disabled=index===0;
@@ -54,7 +55,7 @@ async function renderWebsiteEditor(root){
     addSlide.disabled=sliderState.slides.length>=10||!allProducts.some(p=>!p.archived&&p.photos?.length&&!sliderState.slides.some(s=>s.productId===p.id));
   }
   const addSlide=el('button','Add slide','button secondary');addSlide.type='button';addSlide.onclick=()=>{if(sliderState.slides.length>=10)return;const p=allProducts.find(p=>!p.archived&&p.photos?.length&&!sliderState.slides.some(s=>s.productId===p.id));if(!p)return;sliderState.slides.push({productId:p.id,image:p.photos[0]});changed();paintSlides()};
-  slider.append(addSlide);paintSlides();
+  const resetFamilies=el('button','Use six featured product families','button secondary');resetFamilies.type='button';resetFamilies.onclick=()=>{sliderState.slides=familyAPI.slides();changed();paintSlides()};slider.append(addSlide,resetFamilies);paintSlides();
   if(!allProducts.length)slider.append(el('p','Product choices unavailable. Existing slide selections are preserved; refresh to try again.'));
   const style=section('Appearance','Choose light and dark accent colors and the corner radius.');
   for(const [label,key] of [['Primary color','brandColor'],['Navy color','navyColor'],['Dark mode accent','darkBrandColor']])style.append(input(label,key,d[key],{type:'color'}));
@@ -96,3 +97,4 @@ async function renderWebsiteEditor(root){
     line.append(btn('Restore to draft',async()=>{if(!confirm('Replace the current draft with revision '+r.revision+'?'))return;await api('website/admin',{action:'restore',revision:state.draftRevision,from:r.revision});await success('Previous revision restored to draft.');}));history.append(line)}
   root.append(history);
 }
+

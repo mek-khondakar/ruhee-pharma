@@ -1,0 +1,33 @@
+/* One moving glass capsule, adapted to Ruhee's teal palette. */
+.header { background:var(--surface); }
+@supports (backdrop-filter:blur(16px)) {
+  .header {background:color-mix(in srgb,var(--surface) 89%,transparent);backdrop-filter:blur(16px) saturate(155%);}
+}
+.navlinks {isolation:isolate;}
+@media(min-width:801px){.navlinks{position:relative;}}
+.navlinks .glass-indicator {
+  position:absolute;top:0;left:0;width:0;height:0;opacity:0;
+  pointer-events:none;z-index:0;border-radius:12px;
+  background:linear-gradient(145deg,rgba(255,255,255,.65),rgba(8,126,130,.13) 65%,rgba(8,126,130,.06));
+  border:1px solid rgba(8,126,130,.39);
+  box-shadow:inset 0 1px 4px #ffffffbb,0 3px 12px #087e8220;
+  transition:transform .43s cubic-bezier(.22,.82,.24,1.06),width .43s cubic-bezier(.22,.82,.24,1),height .43s cubic-bezier(.22,.82,.24,1),opacity .18s ease;
+}
+.navlinks.glass-ready .glass-indicator{opacity:1;}
+.navlinks.glass-ready>a,.navlinks.glass-ready>details {position:relative;z-index:1;}
+.navlinks.glass-ready>a {border-color:transparent;transition:color .22s ease;}
+.navlinks.glass-ready>a:hover,.navlinks.glass-ready>a.active,.navlinks.glass-ready>details.active>summary {color:var(--brand-ink);border-color:transparent;}
+.navlinks.glass-ready>details>summary {padding-block:11px;transition:color .22s ease;}
+.navlinks.glass-ready>details[open] {z-index:3;}
+.navlinks.glass-ready>details>div {top:100%;}
+:root[data-theme=dark] .navlinks .glass-indicator {
+  background:linear-gradient(145deg,#87fff326,#0a839735 65%,#10263850);
+  border-color:#70e6d294;
+  box-shadow:inset 0 1px 7px #a7ffee24,0 3px 15px #47c9bc22;
+}
+@media(min-width:801px) and (max-width:1050px){.navlinks.glass-ready>details>summary{font-size:.8rem;}}
+@media(max-width:800px) {
+  .navlinks.glass-ready>a,.navlinks.glass-ready>details>summary {min-height:44px;padding:10px 12px;}
+  .navlinks.glass-ready .glass-indicator {border-radius:10px;}
+}
+@media(prefers-reduced-motion:reduce){.navlinks .glass-indicator{transition:none!important;}}

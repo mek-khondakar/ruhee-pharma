@@ -24,6 +24,38 @@ async function renderWebsiteEditor(root){
       const r=await E('media',{data:btoa(binary)});field.querySelector('input').value=r.url;image.src=r.url;changed();msg('Image uploaded. Save the draft to use it.');
     }));
   }
+  const slider=section('Homepage medicine slider','Choose which catalogue products appear in the hero, in what order, and how quickly they rotate. Changes become public only after Save draft and Publish.');
+  const sliderState=structuredClone(d.heroSlider||{enabled:true,autoplay:true,interval:5,slides:['allerdine','clavumox-625-mg','prednicort','runate-60-mg','xalanop'].map((productId,i)=>({productId,image:'assets/hero-'+(i+1)+'.webp'}))});
+  const allProducts=await E('products').catch(()=>[]);
+  const sliderProducts=new Map(allProducts.map(p=>[p.id,p]));
+  const checkField=(label,value)=>{const w=el('label',undefined,'e-check'),b=el('input');b.type='checkbox';b.checked=value;w.append(b,el('span',label));slider.append(w);return b};
+  const sliderEnabled=checkField('Show medicine slider on homepage',sliderState.enabled);
+  const sliderAuto=checkField('Automatically rotate slides',sliderState.autoplay);
+  const intervalField=input('Seconds between slides (3–20)','heroInterval',String(sliderState.interval),{type:'number',min:3,max:20});slider.append(intervalField);
+  const slideList=el('div',undefined,'e-hero-slides');slider.append(slideList);
+  const statusSlider=el('p');slider.append(statusSlider);
+  function paintSlides(){
+    slideList.replaceChildren();statusSlider.textContent=sliderState.slides.length+' / 10 slides. Archived or removed products are automatically skipped on the public site.';
+    sliderState.slides.forEach((slide,index)=>{
+      const row=el('article',undefined,'e-item e-hero-slide');row.append(el('h3','Slide '+(index+1)));
+      const choices=allProducts.map(p=>[p.id,p.name+(p.archived?' (archived)':'')]);if(!sliderProducts.has(slide.productId))choices.unshift([slide.productId,slide.productId+' (existing)']);
+      const picker=select('Catalogue product','heroProduct'+index,choices,slide.productId);row.append(picker);
+      const productSelect=picker.querySelector('select');const picture=el('img');picture.className='e-media-preview';picture.src=slide.image;picture.alt=sliderProducts.get(slide.productId)?.name||slide.productId;
+      const imageOptions=[...new Set([slide.image,...(sliderProducts.get(slide.productId)?.photos||[])])];
+      const imagePicker=select('Slide image','heroImage'+index,imageOptions.map((url,i)=>[url,i===0?'Current slide image':'Catalogue image '+i]),slide.image);row.append(imagePicker,picture);
+      productSelect.onchange=()=>{const selected=sliderProducts.get(productSelect.value);if(!selected?.photos?.length){paintSlides();return}if(sliderState.slides.some((x,i)=>i!==index&&x.productId===selected.id)){msg('This product already has a slide. Choose another one.');paintSlides();return}slide.productId=selected.id;slide.image=selected.photos[0];changed();paintSlides()};
+      imagePicker.querySelector('select').onchange=e=>{slide.image=e.target.value;picture.src=slide.image;changed()};
+      const file=el('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Upload image for slide '+(index+1));row.append(file,btn('Upload slide image',async()=>{const selected=file.files[0];if(!selected||selected.size>2000000)throw Error('Choose a PNG, JPEG or WebP file under 2 MB.');const bytes=new Uint8Array(await selected.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));const r=await E('media',{data:btoa(binary)});slide.image=r.url;changed();paintSlides();msg('Slide image uploaded. Save the draft to use it.')}));
+      const buttons=el('div',undefined,'e-hero-actions');
+      const up=btn('Move up',()=>{[sliderState.slides[index-1],sliderState.slides[index]]=[sliderState.slides[index],sliderState.slides[index-1]];changed();paintSlides()});up.disabled=index===0;
+      const down=btn('Move down',()=>{[sliderState.slides[index+1],sliderState.slides[index]]=[sliderState.slides[index],sliderState.slides[index+1]];changed();paintSlides()});down.disabled=index===sliderState.slides.length-1;
+      const remove=btn('Remove slide',()=>{sliderState.slides.splice(index,1);changed();paintSlides()});remove.disabled=sliderState.slides.length===1;buttons.append(up,down,remove);row.append(buttons);slideList.append(row);
+    });
+    addSlide.disabled=sliderState.slides.length>=10||!allProducts.some(p=>!p.archived&&p.photos?.length&&!sliderState.slides.some(s=>s.productId===p.id));
+  }
+  const addSlide=el('button','Add slide','button secondary');addSlide.type='button';addSlide.onclick=()=>{if(sliderState.slides.length>=10)return;const p=allProducts.find(p=>!p.archived&&p.photos?.length&&!sliderState.slides.some(s=>s.productId===p.id));if(!p)return;sliderState.slides.push({productId:p.id,image:p.photos[0]});changed();paintSlides()};
+  slider.append(addSlide);paintSlides();
+  if(!allProducts.length)slider.append(el('p','Product choices unavailable. Existing slide selections are preserved; refresh to try again.'));
   const style=section('Appearance','Choose light and dark accent colors and the corner radius.');
   for(const [label,key] of [['Primary color','brandColor'],['Navy color','navyColor'],['Dark mode accent','darkBrandColor']])style.append(input(label,key,d[key],{type:'color'}));
   style.append(input('Corner radius (4–32 px)','radius',String(d.radius),{type:'number',min:4,max:32}));
@@ -53,6 +85,7 @@ async function renderWebsiteEditor(root){
   editor.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{
     const v=structuredClone(d),fd=new FormData(editor);
     for(const k of ['brandName','email','phone','whatsapp','address','logo','heroImage','brandColor','navyColor','darkBrandColor'])v[k]=String(fd.get(k));
+    v.heroSlider={enabled:sliderEnabled.checked,autoplay:sliderAuto.checked,interval:Number(fd.get('heroInterval')),slides:sliderState.slides.map(x=>({...x}))};
     v.radius=Number(fd.get('radius'));for(const k of Object.keys(v.sections))v.sections[k]=fd.has('section.'+k);
     for(const l of ['fr','en'])for(const k of Object.keys(v.copy[l]))v.copy[l][k]=String(fd.get('copy.'+l+'.'+k));
     await api('website/admin',{action:'save',revision:state.draftRevision,config:v});await success('Draft saved. Publish when ready.');

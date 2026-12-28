@@ -40,11 +40,15 @@ async function getActor(req){
  return {user:u.email.toLowerCase(),role:staff.role,owner:!!staff.owner};
 }
 const photo=v=>typeof v==='string'&&(assets.has(v)||v.startsWith(BASE+'/storage/v1/object/public/ruhee-media/')&&/^[a-f0-9]{64}\.(png|jpg|webp)$/.test(v.slice((BASE+'/storage/v1/object/public/ruhee-media/').length)));
+const withSlider=v=>({...v,heroSlider:Object.hasOwn(v,"heroSlider")?v.heroSlider:structuredClone(defaults.heroSlider)});
+function validSlider(s){return exact(s,['enabled','autoplay','interval','slides'])&&typeof s.enabled==='boolean'&&typeof s.autoplay==='boolean'&&Number.isInteger(s.interval)&&s.interval>=3&&s.interval<=20&&Array.isArray(s.slides)&&s.slides.length>=1&&s.slides.length<=10&&s.slides.every(x=>exact(x,['productId','image'])&&safeId(x.productId)&&photo(x.image))&&new Set(s.slides.map(x=>x.productId)).size===s.slides.length}
 function validateConfig(v){
+ if(!v||typeof v!=='object'||Array.isArray(v))return false;
+ v=withSlider(v);if(!validSlider(v.heroSlider))return false;
  return exact(v,Object.keys(defaults))&&str(v.brandName,1,80)&&str(v.address,1,240)&&str(v.phone,4,40)&&/^\+?[0-9 ()-]+$/.test(v.phone)&&typeof v.whatsapp==='string'&&/^[0-9]{7,15}$/.test(v.whatsapp)&&email(v.email)&&photo(v.logo)&&photo(v.heroImage)&&['brandColor','navyColor','darkBrandColor'].every(k=>typeof v[k]==='string'&&/^#[a-fA-F0-9]{6}$/.test(v[k]))&&Number.isInteger(v.radius)&&v.radius>=4&&v.radius<=32&&exact(v.sections,Object.keys(defaults.sections))&&Object.values(v.sections).every(b=>typeof b==='boolean')&&exact(v.copy,['fr','en'])&&['fr','en'].every(l=>exact(v.copy[l],Object.keys(defaults.copy[l]))&&Object.values(v.copy[l]).every(s=>str(s,1,1800)));
 }
 async function site(){return (await db('rp_website?singleton=eq.1&select=*'))[0]}
-async function siteState(){const r=await site();return {draft:r.draft,published:r.published,draftRevision:r.draft_revision,publishedRevision:r.published_revision,updated:r.updated,history:await db('rp_revisions?select=revision,at,actor&order=revision.desc&limit=25')}}
+async function siteState(){const r=await site();return {draft:withSlider(r.draft),published:withSlider(r.published),draftRevision:r.draft_revision,publishedRevision:r.published_revision,updated:r.updated,history:await db('rp_revisions?select=revision,at,actor&order=revision.desc&limit=25')}}
 async function stock(){const r=await db('rp_stock?select=product,qty,n&limit=10000');return new Map(r.map(x=>[x.product,{qty:Number(x.qty),n:x.n}]))}
 async function products(isPublic=false){const [p,q]=await Promise.all([list('product'),stock()]);return p.filter(x=>!isPublic||!x.archived).map(x=>{const v=q.get(x.id)||{qty:0,n:0};const r={...x,stock:v.n?(v.qty>0?'available':'unavailable'):(x.stock||'unknown')};if(isPublic){delete r.archived;delete r.quantity}else r.quantity=v.qty;return r})}
 const categories=async()=> (await list('category')).map(({id,...x})=>x).sort((a,b)=>a.idx-b.idx);
@@ -62,7 +66,7 @@ const reference=prefix=>prefix+'-'+random(8).toUpperCase();
 async function publicRoute(route,method,b,req){
  if(method==='GET'){
   if(route==='health')return {service:'ruhee5',version:'5.2',adminConfigured:true,backend:'supabase'};
-  if(route==='website'){const r=await site();return {config:r.published,revision:r.published_revision}}
+  if(route==='website'){const r=await site();return {config:withSlider(r.published),revision:r.published_revision}}
   if(route==='catalogue-full')return {products:await products(true),categories:await categories()};
   if(route==='catalogue')return products(true);
   if(route==='content')return visibleContent();
@@ -97,7 +101,7 @@ async function adminRoute(route,method,b,a){
   allowed(a);
   if(read)return siteState();
   check(write&&Number.isInteger(b.revision)&&['save','publish','restore'].includes(b.action));
-  if(b.action==='save')check(validateConfig(b.config),'Invalid settings. Check all required fields.');
+  if(b.action==='save'){check(b.config&&typeof b.config==='object'&&!Array.isArray(b.config),'Invalid settings');if(!Object.hasOwn(b.config,'heroSlider'))b.config.heroSlider=withSlider((await site()).draft).heroSlider;check(validateConfig(b.config),'Invalid settings. Check all required fields and slider.');}
   if(b.action==='publish')check(validateConfig((await site()).draft),'Draft validation failed');
   if(b.action==='restore')check(Number.isInteger(b.from));
   const v=await rpc('rp_change_website',{p_action:b.action,p_revision:b.revision,p_config:b.action==='save'?b.config:null,p_from:b.action==='restore'?b.from:null,p_actor:a.user});

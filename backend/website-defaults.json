@@ -155,5 +155,32 @@
       "businessInbox": "Professional support",
       "admin5": "Staff portal"
     }
+  },
+  "heroSlider": {
+    "enabled": true,
+    "autoplay": true,
+    "interval": 5,
+    "slides": [
+      {
+        "productId": "allerdine",
+        "image": "assets/hero-1.webp"
+      },
+      {
+        "productId": "clavumox-625-mg",
+        "image": "assets/hero-2.webp"
+      },
+      {
+        "productId": "prednicort",
+        "image": "assets/hero-3.webp"
+      },
+      {
+        "productId": "runate-60-mg",
+        "image": "assets/hero-4.webp"
+      },
+      {
+        "productId": "xalanop",
+        "image": "assets/hero-5.webp"
+      }
+    ]
   }
 }

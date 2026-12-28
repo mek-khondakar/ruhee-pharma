@@ -16,3 +16,41 @@
 .catalogue-category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:800px){.catalogue-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.corporate-home .hero-inner{grid-template-columns:minmax(0,1fr)}.corporate-home .corporate-art{min-height:190px;height:clamp(190px,52vw,255px);aspect-ratio:auto}.corporate-brand{width:min(78%,270px);padding:18px;border-radius:16px}.catalogue-top{padding-top:16px;gap:8px}.catalogue-category-grid{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 9px;scroll-snap-type:x proximity}.catalogue-category-grid .category{flex:none;width:145px;min-height:75px;white-space:normal;scroll-snap-align:start}.catalogue-page .section{padding-block:20px}.home-category{min-height:105px}}
+
+/* Featured product carousel — one packaging image at a time. */
+.corporate-home .corporate-art.has-slider{min-height:340px;background:#e3f1f4}
+.corporate-home .corporate-art.has-slider .scene{display:block;opacity:.36}
+.corporate-home .corporate-art [hidden]{display:none!important}
+.rp-hero-slider{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;align-self:stretch;width:100%;padding:22px 22px 16px;gap:10px;min-height:0;color:#0c3242;overflow:hidden}
+.rp-hero-chip{justify-self:start;font-size:.73rem;font-weight:750;letter-spacing:.035em;background:#fffffff0;color:#174656;padding:5px 11px;border-radius:999px}
+.rp-hero-stage{min-height:0;display:grid;place-items:center;touch-action:pan-y;overflow:hidden}
+.rp-hero-link{width:100%;height:100%;min-height:0;max-height:330px;display:grid;place-items:center;outline-offset:3px}
+.rp-hero-link img{display:block;width:auto;height:auto;max-width:86%;max-height:clamp(210px,30vw,290px);object-fit:contain;filter:drop-shadow(0 16px 15px #103d4238)}
+.rp-hero-caption{justify-self:center;max-width:100%;text-align:center;overflow-wrap:anywhere;font-weight:800;font-size:clamp(.9rem,1.6vw,1.12rem);padding:7px 16px;background:#fffffff0;border-radius:12px;color:#113846;text-decoration:none}
+.rp-hero-controls{display:flex;align-items:center;justify-content:center;gap:9px;color:#153b4c;font-size:.8rem;font-weight:750}
+.rp-hero-controls button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 6px;border:1px solid #b2cbd1;background:#fffffff0;color:#173e4d;border-radius:12px;font-size:1.15rem;font-weight:750}
+.rp-hero-controls button:hover{background:#fff;border-color:#007f80}
+.rp-hero-controls button:disabled{opacity:.45;cursor:default}
+.rp-hero-controls span{min-width:43px;text-align:center;font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .corporate-art.has-slider{background:#0b2b3c}
+:root[data-theme=dark] .corporate-art.has-slider .scene{opacity:.2}
+:root[data-theme=dark] .rp-hero-chip,:root[data-theme=dark] .rp-hero-controls button,:root[data-theme=dark] .rp-hero-caption{background:#0f3445;color:#e9ffff;border-color:#496b78}
+:root[data-theme=dark] .rp-hero-controls{color:#e9ffff}
+@media(max-width:560px){
+ .corporate-home .corporate-art.has-slider{height:auto;min-height:325px;aspect-ratio:auto}
+ .rp-hero-slider{padding:13px 14px 12px;gap:6px}
+ .rp-hero-link img{max-height:220px;max-width:85%}
+}
+/* Keep the language switch separate from nearby navigation targets. */
+@media(min-width:801px){
+ .header .tools{margin-inline-start:clamp(8px,1.3vw,20px);gap:10px;flex-shrink:0}
+ .header .language button{min-width:40px;min-height:40px}
+}
+@media(max-width:800px){
+ .header .tools{gap:8px;flex-shrink:0}
+ .header .language button{min-width:34px;min-height:40px}
+}
+@media(max-width:360px){
+ .header .tools{gap:5px}
+ .header .language button{min-width:30px}
+}

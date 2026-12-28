@@ -10,7 +10,7 @@ function saved(k,v){try{return v===undefined?localStorage.getItem(k):localStorag
 const preferred=(navigator.languages||[navigator.language||'']).map(x=>x.toLowerCase().split('-')[0]).find(x=>x==='fr'||x==='en')||'fr';
 let lang=['fr','en'].includes(saved('ruhee4-lang'))?saved('ruhee4-lang'):preferred;
 let theme=['system','light','dark'].includes(saved('ruhee4-theme'))?saved('ruhee4-theme'):'system';
-let view=saved('ruhee4-view')==='list'?'list':'grid', category=["cardiology", "hematology", "pain-relief", "antibiotics", "antimalarials", "ophthalmology", "corticosteroids", "antidiabetics", "gastroenterology"].indexOf(new URLSearchParams(location.search).get("category")), query='', sort='az', page=1, current=null, photoIndex=0, zoom=false, slide=0, timer=null, toastTimer=null;
+let view=saved('ruhee4-view')==='list'?'list':'grid', category=["cardiology", "hematology", "pain-relief", "antibiotics", "antimalarials", "ophthalmology", "corticosteroids", "antidiabetics", "gastroenterology"].indexOf(new URLSearchParams(location.search).get("category")), query=(new URLSearchParams(location.search).get('q')||'').slice(0,150), sort='az', page=1, current=null, photoIndex=0, zoom=false, slide=0, timer=null, toastTimer=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), systemDark=matchMedia('(prefers-color-scheme: dark)');let autoplay=!reduced.matches;
 const t=k=>dictionary[lang][k]??k;
 const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
@@ -54,6 +54,6 @@ $('#enquiryForm').addEventListener('submit',e=>{e.preventDefault();const name=$(
 function renderPrint(){const s=$('#printSheet');s.replaceChildren();s.append(el('h1',(window.RuheeSite?.brandName||'Ruhee Pharma')+' · '+t('printTitle')),el('p',window.RuheeSite?[window.RuheeSite.address,window.RuheeSite.phone,window.RuheeSite.email].join(' · '):'19/c Bakongo, Gombe, Kinshasa · +243 902 845 534 · ruheepharma7@gmail.com'),el('p',t('printNote')));cats[lang].forEach((name,i)=>{const list=products.filter(p=>p.category===i);if(!list.length)return;const ul=el('ul');list.sort((a,b)=>a.name.localeCompare(b.name,lang,{numeric:true})).forEach(p=>ul.append(el('li',productName(p))));s.append(el('h2',name),ul)});s.append(el('p',t('disclaimer')))}
 $('#printCatalogue').addEventListener('click',()=>{renderPrint();window.print()});
 $('#backTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'}));function onScroll(){$('#backTop').hidden=scrollY<400}window.addEventListener('scroll',onScroll,{passive:true});
-$('#year').textContent=new Date().getFullYear();localize();onScroll();hashProduct();
+$('#searchInput').value=query;$('#year').textContent=new Date().getFullYear();localize();onScroll();hashProduct();
 
 $('#catalogueBack').addEventListener('click',e=>{try{const from=new URL(document.referrer),here=new URL(location.href);if(from.origin===here.origin&&from.pathname.replace(/index\.html$/,'')===here.pathname.replace(/products\.html$/,'')&&history.length>1){e.preventDefault();history.back()}}catch{}});

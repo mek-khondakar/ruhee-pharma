@@ -33,6 +33,10 @@ with tempfile.TemporaryDirectory() as tmp:
   cfg['copy']['en']['heroLine1']='Synthetic title only'
   cfg['copy']['fr']['heroLine1']='Titre synthétique'
   cfg['sections']['network']=False
+  assert len(original['config']['heroSlider']['slides'])==5
+  cfg['heroSlider']['slides'].reverse();cfg['heroSlider']['interval']=8;cfg['heroSlider']['autoplay']=False
+  for invalid in [None,{'enabled':True,'autoplay':True,'interval':1,'slides':cfg['heroSlider']['slides']},{**cfg['heroSlider'],'slides':[]},{**cfg['heroSlider'],'slides':[cfg['heroSlider']['slides'][0]]*2},{**cfg['heroSlider'],'slides':[{'productId':'allerdine','image':'https://evil.invalid/a.png'}]}]:
+   bad=copy.deepcopy(cfg);bad['heroSlider']=invalid;req(owner,'/api/website/admin',{'action':'save','revision':0,'config':bad},400)
   bad=copy.deepcopy(cfg);bad['logo']='https://evil.invalid/x.png'
   req(owner,'/api/website/admin',{'action':'save','revision':0,'config':bad},400)
   bad=copy.deepcopy(cfg);bad['brandColor']='red; background:url(x)'
@@ -49,7 +53,7 @@ with tempfile.TemporaryDirectory() as tmp:
   req(owner,'/api/website/admin',{'action':'restore','revision':restored['draftRevision'],'from':999},404)
   for uri in ['/backend/server.mjs','/backend/website-defaults.json','/backend/private-data/ruhee.sqlite','/.env','/README.md']:
    req(public,uri,status=404)
-  for page in ['/','/products.html','/admin.html','/site-customization.js','/admin-customization.js','/glass-nav.js']:
+  for page in ['/','/products.html','/admin.html','/site-customization.js','/admin-customization.js','/glass-nav.js','/hero-slider.js']:
    assert req(public,page)
   assert b'glass-nav.js' in req(public,'/') and b'class="topbar"' not in req(public,'/')
   assert b'id="siteData"' not in req(public,'/') and b'id="siteData"' in req(public,'/products.html')

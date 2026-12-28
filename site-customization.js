@@ -5,7 +5,7 @@
   const home=document.body.classList.contains('corporate-home');
   const api=async p=>{const r=await window.RuheeBackend.request('/api/'+p,{cache:'no-store'});if(!r.ok)throw Error('Backend unavailable');return r.json()};
   const text=(s,v)=>document.querySelectorAll(s).forEach(e=>e.textContent=v);
-  let publications=[];
+  let publications=[],catalogue=[];
   const previousLocalize=localize;
   function apply(c){
     window.RuheeSite=c;
@@ -44,6 +44,7 @@
     }
     localize=function(){previousLocalize();branding();appearance();showPublications()};
     localize();
+    if(home)window.RuheeHero?.apply(c.heroSlider,catalogue);
   }
   api('website').then(async ({config})=>{
     if(!config||!config.copy)return;
@@ -59,7 +60,7 @@
       }));
       document.getElementById('totalProducts').textContent=full.products.length;
       document.querySelector('.stats .stat:nth-child(2) strong').textContent=full.categories.length;
-      publications=pubs;
+      publications=pubs;catalogue=full.products;
       for(const [id,action] of [['partnerReg6','register'],['partnerTrack6','partnerTrack'],['inquiry6','inquiry']]){
         const b=document.getElementById(id);if(b)b.onclick=()=>location.assign('products.html?action='+action);
       }

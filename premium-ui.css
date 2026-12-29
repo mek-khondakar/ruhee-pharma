@@ -97,3 +97,20 @@
 
 .rp-offline-notice{margin:12px auto;padding:12px 16px;max-width:95%;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
 @media (max-width:400px){.header .tools{gap:5px}.header .language button{min-width:32px;padding:6px}.rp-cart-line{grid-template-columns:42px minmax(0,1fr)}.rp-cart-line .rp-cart-remove{grid-column:2;justify-self:start}}
+
+/* Company imagery: preserve the original brand mark, with a local green colorway. */
+.about-feature .rp-about-logo{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;aspect-ratio:3.05/1;min-height:96px;overflow:hidden;border-radius:16px;margin:0 0 22px;background:linear-gradient(150deg,#e4edff,#fff 47%,#f4f9ff 66%,#c3dcff)}
+.rp-about-logo::before,.rp-about-logo::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;background:linear-gradient(125deg,#d1e2ff,#a9c9f8)}
+.rp-about-logo::before{width:82%;height:76%;right:-32%;top:-54%;transform:rotate(15deg)}
+.rp-about-logo::after{width:118%;height:55%;left:-12%;bottom:-44%;transform:rotate(-7deg)}
+.rp-about-filter{position:absolute;width:0;height:0;overflow:hidden}
+.about-feature .rp-about-logo .logo{display:block;width:74%;max-width:520px;height:auto;max-height:100%;object-fit:contain;margin:0;padding:0;border-radius:0;background:transparent;filter:url(#rp-green-logo)}
+.rp-company-photo{min-width:0;margin:0 0 18px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.rp-company-photo img{display:block;width:100%;height:auto;object-fit:contain}
+.rp-company-photo figcaption{font-size:.75rem;padding:10px 15px;color:var(--muted);line-height:1.5}
+.rp-distribution-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:20px}
+.rp-distribution-media figure{min-width:0;margin:0;display:flex;flex-direction:column}
+.rp-distribution-media figure img{width:100%;height:auto;aspect-ratio:1536/550;object-fit:cover}
+.rp-distribution-media .rp-company-photo img{object-fit:contain}
+@media(max-width:800px){.rp-distribution-media{grid-template-columns:minmax(0,1fr);gap:14px}.about-feature .rp-about-logo{border-radius:12px;margin-bottom:18px}.rp-company-photo{border-radius:14px}}
+@media print{.rp-company-photo{display:none!important}}

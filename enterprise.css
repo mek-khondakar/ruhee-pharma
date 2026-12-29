@@ -73,3 +73,62 @@
 .enterprise .e-record-controls input{flex:1 1 220px;min-width:0}
 .enterprise .e-record-list .e-item{overflow-wrap:anywhere}
 @media(max-width:560px){.enterprise .e-record-controls input{flex-basis:100%}}
+
+/* Ruhee staff workspace: independent, high-contrast teal glass and soft indigo lighting. */
+@media screen {
+.enterprise{
+  color-scheme:dark;--bg:#081822;--surface:#142936;--soft:#1b3541;--ink:#eaf6fa;
+  --muted:#b1c8d1;--line:#365362;--brand:#59d9c7;--brand-ink:#9aeee0;--accent:#204651;
+  --navy:#10242f;--shadow:0 12px 28px #020b1633;
+  background:radial-gradient(ellipse at 22% 0%,#214c5d 0,transparent 45%),radial-gradient(ellipse at 100% 10%,#29354e 0,transparent 48%),var(--bg);
+  background-attachment:fixed;padding-bottom:0;
+}
+.enterprise .e-header{background:#10242fd9;border-bottom:1px solid var(--line);padding:12px clamp(14px,3vw,42px)}
+.enterprise .e-main{max-width:1760px;width:100%;padding:clamp(12px,2vw,24px)}
+.enterprise .e-layout{grid-template-columns:248px minmax(0,1fr);align-items:start;gap:clamp(14px,2vw,26px)}
+.enterprise .e-sidebar{position:sticky;top:12px;z-index:5;padding:14px;border-radius:21px;background:linear-gradient(152deg,#244654f5,#142b38fa 60%);border:1px solid #537483;box-shadow:0 14px 40px #020b1644}
+.enterprise .e-identity{display:flex;align-items:center;gap:9px;border:1px solid #4b6876;border-radius:13px;background:#16313f;padding:10px;min-width:0}
+.enterprise .e-avatar{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:11px;color:#073630;background:linear-gradient(135deg,#a9f3e6,#54cbbd);font-size:.72rem;font-weight:850}
+.enterprise #identity{min-width:0;line-height:1.4;font-size:.77rem}
+.enterprise #identity strong,.enterprise #identity small{display:block;overflow-wrap:anywhere}
+.enterprise #identity small{color:var(--muted);text-transform:capitalize;font-size:.72rem}
+.enterprise #nav{display:grid;grid-auto-rows:42px;gap:5px;max-height:min(371px,calc(100dvh - 190px));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6ca89f #18313c;align-content:start;margin:14px 0 7px;padding:0 4px 0 0}
+.enterprise #nav button{margin:0;padding:7px 11px;width:100%;min-height:42px;height:42px;white-space:normal;font-size:.8rem;line-height:1.2;border:1px solid #3a5965;background:linear-gradient(120deg,#244451,#1c3441);color:var(--ink);justify-content:flex-start;text-align:left;box-shadow:none;transform:none}
+.enterprise #nav button:hover{background:#2a5059;border-color:#77c5b8}
+.enterprise #nav button[aria-current=page]{color:#082e2e;background:linear-gradient(110deg,#abece1,#71d9cd);border-color:#c7fff3;box-shadow:inset 0 1px 1px #ffffff77}
+.enterprise .e-nav-hint{font-size:.7rem;line-height:1.3;margin:8px 0 10px;color:var(--muted)}
+.enterprise #logout{width:100%;margin-top:5px;min-height:38px}
+.enterprise .e-menu-toggle{display:none}
+.enterprise .v5-panel,.enterprise .e-item{background:linear-gradient(145deg,#1b3542,#132a36);border-color:var(--line);box-shadow:var(--shadow)}
+.enterprise .e-tab-body{animation:e-panel-enter .28s ease-out;gap:15px}
+.enterprise .e-tab-body>h1{font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:-.04em;margin:0 0 5px}
+.enterprise .e-content h2{font-size:clamp(1.15rem,2vw,1.55rem);margin-bottom:8px}
+.enterprise .e-content h3{font-size:1rem}
+.enterprise .e-metrics .v5-panel{margin:0;padding:18px;min-width:0}
+.enterprise .e-metrics strong{color:var(--brand-ink);font-variant-numeric:tabular-nums}
+.enterprise .e-content :where(input,select,textarea),.enterprise .e-login input{background:#0f2632;color:var(--ink);border-color:#4a6571}
+.enterprise .button:not(.secondary){color:#092c2b}
+.enterprise .e-note{background:#213f4a;border:1px solid #55777d;color:#d8f7ef}
+.enterprise .e-error{color:#ffb5b5}
+.enterprise .e-table{border:1px solid var(--line);border-radius:12px;background:#122b37}
+.enterprise .e-table th{background:#294755;color:#d7f8f2}
+.enterprise .e-table td,.enterprise .e-table th{font-size:.84rem;padding:11px}
+.enterprise .e-table tr:nth-child(even) td{background:#ffffff05}
+.enterprise .e-content .e-custom-preview{background:#18323e}
+.enterprise .e-content input[type=search]{margin:10px 0}
+.enterprise .v5-status{color:var(--muted)}
+@keyframes e-panel-enter{from{opacity:.65;transform:translateX(8px)}to{opacity:1;transform:none}}
+@media(max-width:850px){
+ .enterprise .e-layout{grid-template-columns:minmax(0,1fr)}
+ .enterprise .e-sidebar{top:6px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-radius:16px}
+ .enterprise .e-menu-toggle{display:flex;grid-column:1/-1;justify-content:space-between;min-height:40px;padding:6px 12px}
+ .enterprise #logout{grid-column:2;grid-row:1;width:auto;margin:0;padding:6px 9px;font-size:.75rem}
+ .enterprise #nav{display:none;grid-column:1/-1;margin:0;max-height:min(371px,calc(100dvh - 220px))}
+ .enterprise #nav.e-menu-open{display:grid}
+ .enterprise .e-nav-hint{display:none}
+ .enterprise #nav.e-menu-open+.e-nav-hint:not([hidden]){display:block;grid-column:1/-1;margin:0}
+ .enterprise .e-identity{padding:6px;gap:6px}
+ .enterprise .e-avatar{width:28px;height:28px}
+}
+@media(prefers-reduced-motion:reduce){.enterprise .e-tab-body{animation:none}}
+}

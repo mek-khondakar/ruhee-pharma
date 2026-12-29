@@ -17,3 +17,51 @@
 .e-hero-slide .e-media-preview{height:125px;width:100%;object-fit:contain;border-radius:8px;background:var(--bg)}
 .e-hero-actions{display:flex;gap:8px;flex-wrap:wrap}
 .e-hero-actions .button{min-height:42px}
+
+/* Keep staff controls inside their own grid tracks, including long native select options
+   and file-input intrinsic sizes. Only data tables and the mobile tab strip may scroll. */
+.enterprise .e-main,.enterprise .e-layout,.enterprise .e-sidebar,.enterprise .e-content,
+.enterprise .e-content .v5-panel,.enterprise .e-form,.enterprise .e-field,
+.enterprise .e-item,.enterprise .e-grid,.enterprise .e-table,.enterprise .e-custom-preview{
+  min-width:0;max-width:100%;
+}
+.enterprise .e-form,.enterprise .e-custom-preview{grid-template-columns:minmax(0,1fr)}
+.enterprise .e-sidebar #identity,.enterprise .e-content h1,.enterprise .e-content h2,
+.enterprise .e-content h3,.enterprise .e-content p{overflow-wrap:anywhere}
+.enterprise .e-sidebar nav{min-width:0;max-width:100%}
+.enterprise .e-content :where(input,select,textarea){min-width:0;max-width:100%}
+.enterprise .e-field :where(input,select,textarea),.enterprise .e-content input[type=search],
+.enterprise .e-content input[type=file],.enterprise .e-content select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.enterprise .e-content input[type=file]{display:block;border:1px solid var(--line);border-radius:9px;padding:7px;background:var(--bg);font-size:.82rem;cursor:pointer;overflow:hidden}
+.enterprise .e-content input[type=file]::file-selector-button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:7px;padding:7px 9px;margin-right:7px;cursor:pointer;font:inherit}
+.enterprise .e-content input[type=file]::file-selector-button:hover{background:var(--accent)}
+.enterprise .e-content .button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.enterprise .e-hero-slides{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));min-width:0;width:100%;align-items:stretch;gap:14px;margin:12px 0}
+.enterprise .e-hero-slide{grid-template-columns:minmax(0,1fr);align-content:start;width:100%;min-width:0;margin:0;padding:14px;gap:10px}
+.enterprise .e-hero-slide>*{min-width:0;max-width:100%}
+.enterprise .e-hero-slide h3{margin:0 0 4px}
+.enterprise .e-hero-slide .e-media-preview{width:100%;max-width:none;height:auto;aspect-ratio:2/1;object-fit:contain;object-position:center;padding:5px;background:var(--bg)}
+.enterprise .e-hero-slide>.button{width:100%;margin:0;min-height:44px}
+.enterprise .e-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.enterprise .e-hero-actions .button{width:100%;margin:0;padding:8px;min-height:44px}
+.enterprise .e-hero-actions .button:last-child{grid-column:1/-1}
+.enterprise .e-hero-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.enterprise .e-hero-tools .button{margin:0;flex:0 1 auto}
+.enterprise .e-hero-message{margin:0!important;font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
+.enterprise .e-hero-message:empty{display:none}
+.enterprise .e-table{overflow-x:auto;overscroll-behavior-inline:contain}
+.enterprise .e-row>.field{min-width:0}
+@media(max-width:850px){
+ .enterprise .e-sidebar nav{overflow-x:auto;overscroll-behavior-inline:contain}
+ .enterprise .e-sidebar nav button{flex:0 0 auto}
+ .enterprise .e-header{flex-wrap:wrap}
+ .enterprise .e-main{padding:12px}
+}
+@media(max-width:520px){
+ .enterprise .e-main{padding:10px}
+ .enterprise .e-content .v5-panel{padding:12px}
+ .enterprise .e-hero-slides{grid-template-columns:minmax(0,1fr);gap:12px}
+ .enterprise .e-hero-slide{padding:12px}
+ .enterprise .e-hero-tools{display:grid;grid-template-columns:minmax(0,1fr)}
+ .enterprise .e-hero-tools .button{width:100%}
+}

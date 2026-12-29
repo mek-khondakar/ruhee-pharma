@@ -27,7 +27,8 @@
 /* Uses the existing authenticated staff session; owner/admin only. */
 async function renderWebsiteEditor(root){
   const state=await api('website/admin'),d=state.draft;
-  let dirty=false;
+  let dirty=false,pendingUploads=0,saving=false;
+  function syncActions(){save.disabled=saving||pendingUploads>0;publish.disabled=saving||dirty||pendingUploads>0}
   const summary=card('Website customization','Edit the public website in English and French. Save a draft, then publish it when ready. The active site will not change until publication.');
   summary.append(el('p','Published revision '+state.publishedRevision+' · Draft revision '+state.draftRevision));
   const preview=el('div',undefined,'e-custom-preview');const logo=el('img');logo.src=d.logo;logo.alt=d.brandName;
@@ -65,14 +66,26 @@ async function renderWebsiteEditor(root){
     slideList.replaceChildren();statusSlider.textContent=sliderState.slides.length+' / 10 slides. Archived or removed products are automatically skipped on the public site.';
     sliderState.slides.forEach((slide,index)=>{
       const row=el('article',undefined,'e-item e-hero-slide');row.append(el('h3','Slide '+(index+1)));
-      const choices=allProducts.map(p=>[p.id,p.name+(p.archived?' (archived)':'')]);if(!sliderProducts.has(slide.productId))choices.unshift([slide.productId,slide.productId+' (existing)']);
+      const choices=allProducts.filter(p=>!p.archived||p.id===slide.productId).map(p=>[p.id,p.name+(p.archived?' (archived)':'')]);if(!sliderProducts.has(slide.productId))choices.unshift([slide.productId,slide.productId+' (existing)']);
       const picker=select('Catalogue product','heroProduct'+index,choices,slide.productId);row.append(picker);
       const productSelect=picker.querySelector('select');const picture=el('img');picture.className='e-media-preview';picture.src=familyAPI.preview(slide);picture.alt=familyAPI.resolve(slide)?.en||sliderProducts.get(slide.productId)?.name||slide.productId;
       const preset=familyAPI.families.find(f=>f.productId===slide.productId);const imageOptions=[...new Set([slide.image,...(preset?[preset.image]:[]),...(sliderProducts.get(slide.productId)?.photos||[])])];
       const imagePicker=select('Slide image','heroImage'+index,imageOptions.map((url,i)=>[url,familyAPI.resolve({productId:slide.productId,image:url})?.en||(i===0?'Current slide image':'Catalogue image '+i)]),slide.image);row.append(imagePicker,picture);
-      productSelect.onchange=()=>{const selected=sliderProducts.get(productSelect.value);if(!selected?.photos?.length){paintSlides();return}if(sliderState.slides.some((x,i)=>i!==index&&x.productId===selected.id)){msg('This product already has a slide. Choose another one.');paintSlides();return}slide.productId=selected.id;slide.image=selected.photos[0];changed();paintSlides()};
-      imagePicker.querySelector('select').onchange=e=>{slide.image=e.target.value;picture.src=familyAPI.preview(slide);changed()};
-      const file=el('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Upload image for slide '+(index+1));row.append(file,btn('Upload slide image',async()=>{const selected=file.files[0];if(!selected||selected.size>2000000)throw Error('Choose a PNG, JPEG or WebP file under 2 MB.');const bytes=new Uint8Array(await selected.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));const r=await E('media',{data:btoa(binary)});slide.image=r.url;changed();paintSlides();msg('Slide image uploaded. Save the draft to use it.')}));
+      productSelect.onchange=()=>{const selected=sliderProducts.get(productSelect.value);if(!selected?.photos?.length||selected.archived){msg('Choose an active product with an approved image.');paintSlides();return}if(sliderState.slides.some((x,i)=>i!==index&&x.productId===selected.id)){msg('This product already has a slide. Choose another one.');paintSlides();return}slide.productId=selected.id;slide.image=selected.photos[0];changed();paintSlides()};
+      imagePicker.querySelector('select').onchange=e=>{slide.image=e.target.value;picture.src=familyAPI.preview(slide);picture.alt=familyAPI.resolve(slide)?.en||sliderProducts.get(slide.productId)?.name||slide.productId;changed()};
+      const file=el('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Upload image for slide '+(index+1));
+      const uploadMessage=el('p','','e-hero-message');uploadMessage.setAttribute('role','status');
+      const upload=btn('Upload slide image',async()=>{
+        const selected=file.files[0];if(!selected||selected.size>2000000||!['image/png','image/jpeg','image/webp'].includes(selected.type)){uploadMessage.textContent='Choose a PNG, JPEG or WebP file under 2 MB.';return}
+        const productId=slide.productId;pendingUploads++;syncActions();uploadMessage.textContent='Uploading…';
+        try{
+          const bytes=new Uint8Array(await selected.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+          const r=await E('media',{data:btoa(binary)});
+          if(!sliderState.slides.includes(slide)||slide.productId!==productId){msg('Slide changed during upload. Choose the image again for the current slide.');return}
+          slide.image=r.url;changed();paintSlides();msg('Slide image uploaded. Save the draft to use it.');
+        }catch(e){uploadMessage.textContent=e.message||'Upload failed. Try again.';msg(uploadMessage.textContent)}
+        finally{pendingUploads--;syncActions()}
+      });row.append(file,upload,uploadMessage);
       const buttons=el('div',undefined,'e-hero-actions');
       const up=btn('Move up',()=>{[sliderState.slides[index-1],sliderState.slides[index]]=[sliderState.slides[index],sliderState.slides[index-1]];changed();paintSlides()});up.disabled=index===0;
       const down=btn('Move down',()=>{[sliderState.slides[index+1],sliderState.slides[index]]=[sliderState.slides[index],sliderState.slides[index+1]];changed();paintSlides()});down.disabled=index===sliderState.slides.length-1;
@@ -81,7 +94,7 @@ async function renderWebsiteEditor(root){
     addSlide.disabled=sliderState.slides.length>=10||!allProducts.some(p=>!p.archived&&p.photos?.length&&!sliderState.slides.some(s=>s.productId===p.id));
   }
   const addSlide=el('button','Add slide','button secondary');addSlide.type='button';addSlide.onclick=()=>{if(sliderState.slides.length>=10)return;const p=allProducts.find(p=>!p.archived&&p.photos?.length&&!sliderState.slides.some(s=>s.productId===p.id));if(!p)return;sliderState.slides.push({productId:p.id,image:p.photos[0]});changed();paintSlides()};
-  const resetFamilies=el('button','Use six featured product families','button secondary');resetFamilies.type='button';resetFamilies.onclick=()=>{sliderState.slides=familyAPI.slides();changed();paintSlides()};slider.append(addSlide,resetFamilies);paintSlides();
+  const resetFamilies=el('button','Use six featured product families','button secondary');resetFamilies.type='button';resetFamilies.onclick=()=>{sliderState.slides=familyAPI.slides();changed();paintSlides()};const slideTools=el('div',undefined,'e-hero-tools');slideTools.append(addSlide,resetFamilies);slider.append(slideTools);paintSlides();
   if(!allProducts.length)slider.append(el('p','Product choices unavailable. Existing slide selections are preserved; refresh to try again.'));
   const style=section('Appearance','Choose light and dark accent colors and the corner radius.');
   for(const [label,key] of [['Primary color','brandColor'],['Navy color','navyColor'],['Dark mode accent','darkBrandColor']])style.append(input(label,key,d[key],{type:'color'}));
@@ -102,21 +115,22 @@ async function renderWebsiteEditor(root){
   const actions=card('Save and publish');
   const save=el('button','Save draft','button');save.type='submit';
   const publish=btn('Publish saved draft',async()=>{
+    if(pendingUploads)throw Error('Wait for image uploads to finish.');
     if(dirty)throw Error('Save your edits before publishing.');
     if(!confirm('Publish this saved draft to the public website?'))return;
     await api('website/admin',{action:'publish',revision:state.draftRevision});await success('Website published.');
   });
-  function changed(){dirty=true;publish.disabled=true;name.textContent=editor.elements.brandName.value||d.brandName;hero.textContent=editor.elements['copy.en.heroLine1'].value+' '+editor.elements['copy.en.heroLine2'].value;logo.src=editor.elements.logo.value;preview.style.borderColor=editor.elements.brandColor.value;preview.style.borderRadius=editor.elements.radius.value+'px'}
+  function changed(){dirty=true;syncActions();name.textContent=editor.elements.brandName.value||d.brandName;hero.textContent=editor.elements['copy.en.heroLine1'].value+' '+editor.elements['copy.en.heroLine2'].value;logo.src=editor.elements.logo.value;preview.style.borderColor=editor.elements.brandColor.value;preview.style.borderRadius=editor.elements.radius.value+'px'}
   editor.addEventListener('input',e=>{if(e.target!==filter&&e.target.type!=='file')changed()});
   editor.addEventListener('change',e=>{if(e.target.type!=='file'&&e.target!==filter)changed()});
-  editor.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{
+  editor.onsubmit=async e=>{e.preventDefault();if(saving||pendingUploads){msg('Wait for image uploads or saving to finish.');return}saving=true;syncActions();try{
     const v=structuredClone(d),fd=new FormData(editor);
     for(const k of ['brandName','email','phone','whatsapp','address','logo','heroImage','brandColor','navyColor','darkBrandColor'])v[k]=String(fd.get(k));
     v.heroSlider={enabled:sliderEnabled.checked,autoplay:sliderAuto.checked,interval:Number(fd.get('heroInterval')),slides:sliderState.slides.map(x=>({...x}))};
     v.radius=Number(fd.get('radius'));for(const k of Object.keys(v.sections))v.sections[k]=fd.has('section.'+k);
     for(const l of ['fr','en'])for(const k of Object.keys(v.copy[l]))v.copy[l][k]=String(fd.get('copy.'+l+'.'+k));
     await api('website/admin',{action:'save',revision:state.draftRevision,config:v});await success('Draft saved. Publish when ready.');
-  }catch(e){msg(e.message);save.disabled=false}};
+  }catch(e){msg(e.message)}finally{saving=false;syncActions()}};
   actions.append(save,publish);editor.append(actions);
   const history=card('Publication history','Restore a previous published revision to draft, review it, then publish. Older versions remain available.');
   for(const r of state.history){const line=item('Revision '+r.revision,r.at+' · '+r.actor);

@@ -93,3 +93,7 @@
 .rp-hero-stage .rp-family-pack{width:min(100%,580px);height:var(--rp-stage-height);max-width:100%;max-height:var(--rp-stage-height);object-fit:contain;object-position:center;filter:none}
 .rp-hero-stage .rp-hero-ghost.rp-family-pack{width:min(100%,580px);max-width:100%}
 .rp-hero-stage .rp-hero-link{width:100%}
+
+
+.rp-offline-notice{margin:12px auto;padding:12px 16px;max-width:95%;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
+@media (max-width:400px){.header .tools{gap:5px}.header .language button{min-width:32px;padding:6px}.rp-cart-line{grid-template-columns:42px minmax(0,1fr)}.rp-cart-line .rp-cart-remove{grid-column:2;justify-self:start}}

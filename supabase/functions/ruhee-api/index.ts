@@ -28,6 +28,7 @@ const rpc=(name,b)=>db('rpc/'+name,'POST',b);
 const list=async(kind)=>{let all=[];for(let offset=0;;offset+=500){const batch=await db('rp_records?kind=eq.'+enc(kind)+'&select=id,record&order=id.asc&limit=500&offset='+offset);all.push(...batch);if(batch.length<500)break;if(offset>=20000)fail(503,'Record limit reached; contact administrator')}return all.map(x=>({id:x.id,...x.record}))};
 const get=async(kind,id)=>{const rows=await db('rp_records?kind=eq.'+enc(kind)+'&id=eq.'+enc(id)+'&select=record&limit=1');return rows[0]?.record||null};
 const put=(kind,id,record)=>db('rp_records?on_conflict=kind,id','POST',{kind,id,record,updated:now()},'resolution=merge-duplicates,return=minimal');
+const insertOnce=async(kind,id,record)=>{const rows=await db('rp_records?on_conflict=kind,id','POST',{kind,id,record,updated:now()},'resolution=ignore-duplicates,return=representation');return Array.isArray(rows)&&rows.length>0};
 const audit=(action,target)=>put('audit',crypto.randomUUID(),{at:now(),action,target});
 const mailSettings=()=>emailConfig(k=>Deno.env.get(k));
 async function dispatchEmail(r){
@@ -49,8 +50,8 @@ async function dispatchEmail(r){
  const status=messages.every(m=>delivery[m.kind]?.status==='accepted')?'accepted':'pending';
  await put('outbox',r.id,{...r,delivery,status});return {configured:true,status};
 }
-async function queue(event,reference,payload={}){
- const id=crypto.randomUUID(),record={id,event,reference,payload,status:'pending',at:now()};await put('outbox',id,record);
+async function queue(event,reference,payload={},once=false){
+ const id=once?'submission-'+reference:crypto.randomUUID(),record={id,event,reference,payload,status:'pending',at:now()};if(once){if(!await insertOnce('outbox',id,record))return}else await put('outbox',id,record);
  if(mailSettings()&&['inquiry_received','request_received'].includes(event)){
   const work=dispatchEmail(record).catch(()=>console.error('Email queue dispatch failed'));
   if(typeof EdgeRuntime!=='undefined'&&typeof EdgeRuntime.waitUntil==='function')EdgeRuntime.waitUntil(work);else await work;
@@ -90,6 +91,15 @@ async function rate(req,route,maximum){
 }
 const withoutHash=({code_hash,...r})=>r;
 const reference=prefix=>prefix+'-'+random(8).toUpperCase();
+async function submission(prefix,b){
+ const id=b.submissionId;
+ if(id===undefined)return {ref:reference(prefix),code:random(16),once:false};
+ check(typeof id==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id),'Invalid submission identifier');
+ const {submissionId,...data}=b, canonical=JSON.stringify(Object.keys(data).sort().map(k=>[k,data[k]])), source=prefix+':'+id+':'+canonical;
+ return {ref:prefix+'-'+(await hash('reference:'+source)).slice(0,32).toUpperCase(),code:(await hash('tracking:'+source)).slice(0,32),once:true};
+}
+async function persistSubmission(kind,s,record,event){if(s.once)await insertOnce(kind,s.ref,record);else await put(kind,s.ref,record);await queue(event,s.ref,{},s.once)}
+
 async function publicRoute(route,method,b,req){
  if(method==='GET'){
   if(route==='health')return {service:'ruhee5',version:'5.2',adminConfigured:true,backend:'supabase',emailConfigured:!!mailSettings()};
@@ -111,11 +121,11 @@ async function publicRoute(route,method,b,req){
    check(str(b.company,2,150)&&str(b.message||'',0,1000)&&Array.isArray(b.items)&&b.items.length>0&&b.items.length<=100);
    const ids=new Set((await products(true)).map(x=>x.id));
    check(b.items.every(x=>x&&ids.has(x.id)&&Number.isInteger(x.quantity)&&x.quantity>=1&&x.quantity<=10000)&&new Set(b.items.map(x=>x.id)).size===b.items.length,'Invalid request items');
-   const ref=reference('RP'),code=random(16);
-   await put('request',ref,{reference:ref,code_hash:await hash(code),payload:{name:b.name.trim(),company:b.company.trim(),email:b.email.trim(),message:(b.message||'').trim(),items:b.items.map(x=>({id:x.id,quantity:x.quantity}))},status:'received',updated:now()});await queue('request_received',ref);return {reference:ref,code};
+   const sub=await submission('RP',b),{ref,code}=sub;
+   await persistSubmission('request',sub,{reference:ref,code_hash:await hash(code),payload:{name:b.name.trim(),company:b.company.trim(),email:b.email.trim(),message:(b.message||'').trim(),items:b.items.map(x=>({id:x.id,quantity:x.quantity}))},status:'received',updated:now()},'request_received');return {reference:ref,code};
   }
-  if(route==='partner'){check(str(b.company,2,150)&&str(b.message||'',0,1000));const ref=reference('PT'),code=random(16);await put('partner',ref,{reference:ref,code_hash:await hash(code),record:{name:b.name,company:b.company,email:b.email,message:b.message||''},status:'pending',at:now()});await queue('partner_received',ref);return {reference:ref,code}}
-  check(['quality','careers','feedback','news','general'].includes(b.topic)&&str(b.message,5,1000));const ref=reference('IN');await put('inquiry',ref,{reference:ref,record:{topic:b.topic,name:b.name,email:b.email,message:b.message},status:'received',at:now()});await queue('inquiry_received',ref);return {reference:ref};
+  if(route==='partner'){check(str(b.company,2,150)&&str(b.message||'',0,1000));const sub=await submission('PT',b),{ref,code}=sub;await persistSubmission('partner',sub,{reference:ref,code_hash:await hash(code),record:{name:b.name,company:b.company,email:b.email,message:b.message||''},status:'pending',at:now()},'partner_received');return {reference:ref,code}}
+  check(['quality','careers','feedback','news','general'].includes(b.topic)&&str(b.message,5,1000));const sub=await submission('IN',b),{ref}=sub;await persistSubmission('inquiry',sub,{reference:ref,record:{topic:b.topic,name:b.name,email:b.email,message:b.message},status:'received',at:now()},'inquiry_received');return {reference:ref};
  }
  return undefined;
 }
@@ -138,7 +148,7 @@ async function adminRoute(route,method,b,a){
  if(route==='admin/requests'){allowed(a,'sales');if(read)return (await list('request')).map(withoutHash).sort((x,y)=>y.updated.localeCompare(x.updated)).slice(0,500);
   if(write){const r=await get('request',b.reference);check(r&&['received','reviewing','quoted','fulfilled','closed'].includes(b.status));await put('request',b.reference,{...r,status:b.status,updated:now()});await queue('request_status',b.reference,{status:b.status});await audit('request_status',b.reference);return {ok:true}}
  }
- if(route==='admin/backup'&&write){allowed(a);const groups=['product','category','request','partner','inquiry','document','shipment','content','outbox','audit'];const values=await Promise.all(groups.map(list));return {file:'ruhee-backup-'+Date.now()+'.json',backup:{version:'5.2',at:now(),website:await siteState(),stock:await db('rp_stock?select=*'),data:Object.fromEntries(groups.map((k,i)=>[k,values[i].map(withoutHash)]))}}}
+ if(route==='admin/backup'&&write){allowed(a);const groups=['product','category','request','partner','inquiry','document','shipment','content','outbox','audit'];const values=await Promise.all(groups.map(list));return {file:'ruhee-backup-'+Date.now()+'.json',backup:{version:'5.2',at:now(),website:await siteState(),websiteRevisions:await db('rp_revisions?select=*&order=revision.asc'),staff:await list('staff'),stock:await db('rp_stock?select=*'),data:Object.fromEntries(groups.map((k,i)=>[k,values[i].map(withoutHash)]))}}}
  if(!route.startsWith('enterprise/'))fail(404,'Not found');
  const key=route.slice(11);
  if(key==='overview'&&read){const p=await products(true);return {products:p.length,requests:['admin','sales'].includes(a.role)?(await list('request')).length:null,partners:['admin','sales'].includes(a.role)?(await list('partner')).length:null,stockTracked:['admin','inventory'].includes(a.role)?(await stock()).size:null,queued:a.role==='admin'?(await list('outbox')).filter(x=>x.status==='pending').length:null}}
@@ -200,3 +210,4 @@ export async function handle(req){
  }catch(e){if(e instanceof HttpError)return respond({error:e.message},e.status);console.error('Request failed',e?.name||'error');return respond({error:'Request could not be processed'},500)}
 }
 Deno.serve(handle);
+

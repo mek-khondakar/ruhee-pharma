@@ -5,7 +5,7 @@
   const home=document.body.classList.contains('corporate-home');
   const api=async p=>{const r=await window.RuheeBackend.request('/api/'+p,{cache:'no-store'});if(!r.ok)throw Error('Backend unavailable');return r.json()};
   const text=(s,v)=>document.querySelectorAll(s).forEach(e=>e.textContent=v);
-  let publications=[],catalogue=[];
+  let publications=[],catalogue=null;
   const previousLocalize=localize;
   function apply(c){
     window.RuheeSite=c;
@@ -44,12 +44,12 @@
     }
     localize=function(){previousLocalize();branding();appearance();showPublications()};
     localize();
-    if(home)window.RuheeHero?.apply(c.heroSlider,catalogue);
+    if(home)window.RuheeHero?.apply(c.heroSlider,catalogue||undefined);
   }
   api('website').then(async ({config})=>{
     if(!config||!config.copy)return;
     if(home){
-      const [full,pubs]=await Promise.all([api('catalogue-full'),api('content')]);
+      const [full,pubs]=await Promise.all([api('catalogue-full').catch(()=>null),api('content').catch(()=>[])]);if(full){
       const grid=document.getElementById('categoryGrid'),template=grid.querySelector('[data-category-index]');
       const original=[...grid.querySelectorAll('[data-category-index]')];
       catsFr.splice(0,catsFr.length,...full.categories.map(c=>c.fr));catsEn.splice(0,catsEn.length,...full.categories.map(c=>c.en));
@@ -60,7 +60,7 @@
       }));
       document.getElementById('totalProducts').textContent=full.products.length;
       document.querySelector('.stats .stat:nth-child(2) strong').textContent=full.categories.length;
-      publications=pubs;catalogue=full.products;
+      catalogue=full.products;}publications=pubs;
       for(const [id,action] of [['partnerReg6','register'],['partnerTrack6','partnerTrack'],['inquiry6','inquiry']]){
         const b=document.getElementById(id);if(b)b.onclick=()=>location.assign('products.html?action='+action);
       }
@@ -68,3 +68,4 @@
     apply(config);
   }).catch(()=>{});
 })();
+

@@ -36,14 +36,15 @@
    form.setAttribute('aria-busy','true');for(const b of buttons)b.disabled=true;for(const i of inputs)i.readOnly=true;
    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),18000);
    try{
-     const request=window.RuheeBackend.request('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+     const request=window.RuheeBackend.request('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(window.RuheeBackend.submission('inquiry',body)),signal:controller.signal});
      const [response]=await Promise.all([request,reduced()?Promise.resolve():wait(650)]);
      if(!response.ok){setResult(response.status===429?'rate':response.status===400?'invalid':'error');return}
      const data=await response.json();
      if(typeof data.reference!=='string'||!/^IN-[A-Z0-9]+$/i.test(data.reference))throw Error('Missing receipt');
-     state='success';form.classList.add('is-success');overlay.querySelector('.transfer-icon').textContent='✓';setResult('receipt',data.reference);form.reset();
+     window.RuheeBackend.complete('inquiry');state='success';form.classList.add('is-success');overlay.querySelector('.transfer-icon').textContent='✓';setResult('receipt',data.reference);form.reset();
      if(!reduced())await wait(900);
    }catch{setResult('error')}
    finally{clearTimeout(timeout);state='idle';form.classList.remove('is-sending','is-success');overlay.hidden=true;form.removeAttribute('aria-busy');for(const b of buttons)b.disabled=false;for(const i of inputs)i.readOnly=false;refresh();status.focus?.({preventScroll:true})}
  },true);
 })();
+

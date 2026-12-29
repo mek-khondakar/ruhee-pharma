@@ -65,3 +65,11 @@
  .enterprise .e-hero-tools{display:grid;grid-template-columns:minmax(0,1fr)}
  .enterprise .e-hero-tools .button{width:100%}
 }
+
+
+/* 6.2: isolated tabs and bounded record pages */
+.enterprise .e-tab-body,.enterprise .e-record-list{min-width:0;display:grid;gap:14px}
+.enterprise .e-record-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.enterprise .e-record-controls input{flex:1 1 220px;min-width:0}
+.enterprise .e-record-list .e-item{overflow-wrap:anywhere}
+@media(max-width:560px){.enterprise .e-record-controls input{flex-basis:100%}}

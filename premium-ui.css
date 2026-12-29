@@ -114,3 +114,20 @@
 .rp-distribution-media .rp-company-photo img{object-fit:contain}
 @media(max-width:800px){.rp-distribution-media{grid-template-columns:minmax(0,1fr);gap:14px}.about-feature .rp-about-logo{border-radius:12px;margin-bottom:18px}.rp-company-photo{border-radius:14px}}
 @media print{.rp-company-photo{display:none!important}}
+
+/* Desktop About: full-width team panorama, then two balanced information columns. */
+#about .about-layout>.about-feature{min-width:0}
+#about .about-layout>.about-copy{min-width:0}
+#about .rp-about-team{margin:0}
+#about .rp-about-team img{width:100%;height:auto;aspect-ratio:1536/550;object-fit:contain}
+@media(min-width:801px){
+ #about .about-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"team team" "feature copy";gap:24px 28px;align-items:stretch}
+ #about .rp-about-team{grid-area:team}
+ #about .about-feature{grid-area:feature;position:static;top:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;align-self:stretch}
+ #about .about-copy{grid-area:copy;align-self:stretch}
+}
+@media(max-width:800px){
+ #about .about-layout{row-gap:16px}
+ #about .about-layout>.about-feature{margin-bottom:16px}
+ #about .rp-about-team{margin-bottom:18px}
+}

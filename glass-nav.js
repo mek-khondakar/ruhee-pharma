@@ -5,7 +5,7 @@
   const more=nav.querySelector('details'), summary=more?.querySelector('summary'), moreList=more?.querySelector('div');
   const primary=[...nav.querySelectorAll(':scope > a')], extra=[...(moreList?.querySelectorAll('a')||[])], entries=[...primary,...extra];
   const isHome=document.body.classList.contains('corporate-home'), fallback=nav.querySelector(isHome?'[data-i="home"]':'[data-i="products"]');
-  const narrow=matchMedia('(max-width:800px)'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow=(window.RuheeLayout?.media('(max-width:800px)')||matchMedia('(max-width:800px)')), reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const marker=document.createElement('span'); marker.className='glass-indicator'; marker.setAttribute('aria-hidden','true'); nav.prepend(marker);
   nav.classList.add('rp-v4');
   const mobile=document.createElement('div');mobile.className='rp-v4-content';mobile.hidden=true;
@@ -35,7 +35,8 @@
     if(!target||target.hidden||!target.getClientRects().length||!nav.getClientRects().length){clearMarker();return;}
     const base=narrow.matches?mobile:nav;
     const b=base.getBoundingClientRect(),r=target.getBoundingClientRect();
-    const to={x:r.left-b.left-base.clientLeft+base.scrollLeft,y:r.top-b.top-base.clientTop+base.scrollTop,width:r.width,height:r.height};
+    const z=Number(document.documentElement.style.zoom)||1;
+    const to={x:(r.left-b.left)/z-base.clientLeft+base.scrollLeft,y:(r.top-b.top)/z-base.clientTop+base.scrollTop,width:r.width/z,height:r.height/z};
     if(last&&Object.keys(to).every(k=>Math.abs(to[k]-last[k])<.25)&&nav.classList.contains('glass-ready'))return;
     const style=getComputedStyle(marker),m=new DOMMatrixReadOnly(style.transform==='none'?undefined:style.transform);
     // For the floating menu use untransformed offset geometry, avoiding wobble feedback.

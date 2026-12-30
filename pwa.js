@@ -15,17 +15,41 @@
  // Trusted, static icon markup, no external assets.
  install.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span></span>';
  const label=install.querySelector('span');
+ const settings=make('button','rp-pwa-button rp-pwa-settings');settings.type='button';settings.id='rpPwaSettings';
+ settings.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+ const controls=make('div','rp-pwa-controls');controls.append(install,settings);
  const network=make('div','rp-pwa-notice');network.id='rpPwaNetwork';network.setAttribute('role','status');network.hidden=true;
  const update=make('div','rp-pwa-notice');update.id='rpPwaUpdate';update.hidden=true;update.setAttribute('role','status');
  const updateText=make('div');const updateBtn=make('button','rp-pwa-button rp-pwa-update');updateBtn.type='button';updateBtn.id='rpPwaApplyUpdate';update.append(updateText,updateBtn);
- actions.append(network,update,install);document.body.append(actions);
+ actions.append(network,update,controls);document.body.append(actions);
  const dialog=make('dialog','rp-pwa-dialog');dialog.id='rpPwaDialog';dialog.setAttribute('aria-labelledby','rpPwaTitle');
  const heading=make('div','rp-pwa-dialog-heading'), brand=make('img');brand.src='assets/app-icon-192.png';brand.alt='';brand.width=52;brand.height=52;
  const title=make('h2');title.id='rpPwaTitle';const close=make('button','rp-pwa-close','×');close.type='button';heading.append(brand,title,close);
  const intro=make('p'), steps=make('ol'), hint=make('p'), done=make('button','rp-pwa-button rp-pwa-done');done.type='button';dialog.append(heading,intro,steps,hint,done);document.body.append(dialog);
+ const settingsDialog=make('dialog','rp-pwa-dialog rp-pwa-settings-dialog');settingsDialog.id='rpPwaSettingsDialog';
+ settingsDialog.setAttribute('aria-labelledby','rpPwaSettingsTitle');
+ const settingsHead=make('div','rp-pwa-dialog-heading'),settingsTitle=make('h2');settingsTitle.id='rpPwaSettingsTitle';
+ const settingsClose=make('button','rp-pwa-close','×');settingsClose.type='button';settingsHead.append(settingsTitle,settingsClose);
+ const viewTitle=make('p','rp-pwa-view-title'),views=make('div','rp-pwa-view-options');views.setAttribute('role','group');
+ const viewButtons=['auto','mobile','desktop'].map(value=>{const b=make('button','rp-pwa-button');b.type='button';b.dataset.mode=value;views.append(b);b.addEventListener('click',()=>{window.RuheeLayout?.setMode(value);render()});return b});
+ const viewStatus=make('p','rp-pwa-view-status'),settingsStatus=make('p','rp-pwa-view-status');settingsStatus.setAttribute('role','status');
+ const refresh=make('button','rp-pwa-button rp-pwa-menu-button'),check=make('button','rp-pwa-button rp-pwa-menu-button'),openBrowser=make('a','rp-pwa-button rp-pwa-menu-button'),share=make('button','rp-pwa-button rp-pwa-menu-button'),copyLink=make('button','rp-pwa-button rp-pwa-menu-button');
+ for(const button of [refresh,check,share,copyLink])button.type='button';
+ openBrowser.target='_blank';openBrowser.rel='noopener noreferrer';openBrowser.href=new URL(location.pathname,location.origin).href;
+ settingsDialog.append(settingsHead,viewTitle,views,viewStatus,refresh,check,openBrowser,share,copyLink,settingsStatus);document.body.append(settingsDialog);
+ const sc=()=>document.documentElement.lang==='fr'?{title:'Paramètres de l’application',view:'Affichage',auto:'Auto',mobile:'Mobile',desktop:'Ordinateur',using:'Vue actuelle :',refresh:'Actualiser',check:'Rechercher une mise à jour',browser:'Ouvrir dans le navigateur',share:'Partager le site',copyLink:'Copier le lien',save:'Enregistrez vos formulaires avant d’actualiser.',checking:'Recherche en cours…',current:'Aucune nouvelle mise à jour détectée.',available:'Mise à jour prête. Fermez les paramètres pour continuer.',failed:'Impossible de vérifier. Réessayez en ligne.',copied:'Lien copié.',shareError:'Copiez le lien depuis le navigateur.',browserHint:'Si le lien revient dans l’application, copiez-le et ouvrez Chrome.'}:{title:'App settings',view:'Display mode',auto:'Auto',mobile:'Mobile',desktop:'Desktop',using:'Current view:',refresh:'Refresh app',check:'Check for updates',browser:'Open in browser',share:'Share website',copyLink:'Copy website link',save:'Save unfinished forms before refreshing.',checking:'Checking…',current:'No new update detected.',available:'Update ready. Close settings to continue.',failed:'Unable to check. Try again online.',copied:'Link copied.',shareError:'Copy the link from your browser.',browserHint:'If the link opens the app again, copy the link and open Chrome manually.'};
+ settings.onclick=()=>{settingsStatus.textContent='';render();settingsDialog.showModal()};
+ settingsClose.onclick=()=>settingsDialog.close();
+ settingsDialog.addEventListener('click',e=>{if(e.target===settingsDialog)settingsDialog.close()});
+ refresh.onclick=()=>{if(confirm(sc().save))location.reload()};
+ openBrowser.addEventListener('click',()=>{settingsStatus.textContent=sc().browserHint});
+ copyLink.onclick=async()=>{try{await navigator.clipboard.writeText(new URL('./',location.href).href);settingsStatus.textContent=sc().copied}catch{settingsStatus.textContent=new URL('./',location.href).href}};
+ share.onclick=async()=>{const url=new URL('./',location.href).href;try{if(navigator.share){await navigator.share({title:'Ruhee Pharma',url});return}await navigator.clipboard.writeText(url);settingsStatus.textContent=sc().copied}catch(e){if(e.name!=='AbortError')settingsStatus.textContent=sc().shareError}};
+ check.onclick=async()=>{settingsStatus.textContent=sc().checking;check.disabled=true;try{if(!registration||!navigator.onLine)throw Error();await registration.update();showUpdate();settingsStatus.textContent=registration.waiting?sc().available:registration.installing?sc().checking:sc().current;if(registration.installing){const worker=registration.installing;worker.addEventListener('statechange',()=>{if(worker.state==='installed'){showUpdate();settingsStatus.textContent=sc().available}else if(worker.state==='redundant')settingsStatus.textContent=sc().failed})}}catch{settingsStatus.textContent=sc().failed}finally{check.disabled=false}};
  const platform=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Android/i.test(navigator.userAgent)?'android':'desktop';
  function render(){
-   const c=l();label.textContent=c.install;install.setAttribute('aria-label',c.install);install.hidden=isInstalled();
+   const c=l(),t=sc(),layout=window.RuheeLayout;settings.setAttribute('aria-label',t.title);settings.title=t.title;settingsTitle.textContent=t.title;settingsClose.setAttribute('aria-label',c.close);viewTitle.textContent=t.view;views.setAttribute('aria-label',t.view);for(const b of viewButtons){b.textContent=t[b.dataset.mode];b.setAttribute('aria-pressed',String((layout?.mode||'auto')===b.dataset.mode))}viewStatus.textContent=t.using+' '+t[layout?.view||'desktop'];refresh.textContent=t.refresh;check.textContent=t.check;openBrowser.textContent=t.browser;share.textContent=t.share;copyLink.textContent=t.copyLink;
+   label.textContent=c.install;install.setAttribute('aria-label',c.install);install.hidden=isInstalled();
    title.textContent=c.title;close.setAttribute('aria-label',c.close);done.textContent=c.done;intro.textContent=c.intro;
    steps.replaceChildren(...c[platform()].map(s=>make('li','',s)));hint.textContent=c.unavailable;
    updateText.textContent=c.update+' — '+c.updateInfo;updateBtn.textContent=c.apply;
@@ -55,6 +79,7 @@
    navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='RUHEE_OFFLINE')setOffline()});
  }
  updateBtn.addEventListener('click',()=>{if(!registration?.waiting)return;updating=true;updateBtn.disabled=true;registration.waiting.postMessage({type:'RUHEE_ACTIVATE'});setTimeout(()=>{if(updating){updating=false;updateBtn.disabled=false}},12000)});
+ window.addEventListener('resize',render,{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdates()});
  render();
 })();

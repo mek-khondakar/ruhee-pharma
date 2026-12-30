@@ -21,3 +21,18 @@
 @media(max-width:800px){.rp-pwa-actions{inset-inline-start:max(12px,env(safe-area-inset-left,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));gap:6px}.rp-pwa-button{min-height:42px;padding:9px 12px;border-radius:14px;font-size:.8rem}.rp-pwa-notice{max-width:min(260px,calc(100vw - 110px))}}
 @media(prefers-reduced-motion:reduce){.rp-pwa-button{transition:none}}
 @media print{.rp-pwa-actions,.rp-pwa-dialog{display:none!important}}
+.rp-pwa-controls{display:flex;align-items:center;gap:6px}
+.rp-pwa-settings{width:44px;min-width:44px;padding:8px;border-radius:14px}
+.rp-pwa-settings-dialog{background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:rp-pwa-dialog-in .24s ease-out}
+@keyframes rp-pwa-dialog-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.rp-pwa-view-title{font-weight:750;margin:8px 0}
+.rp-pwa-view-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rp-pwa-view-options button{padding:8px 4px;min-width:0;font-size:.83rem;white-space:normal}
+.rp-pwa-view-options button[aria-pressed=true]{background:var(--accent);border-color:var(--brand);color:var(--brand-ink)}
+.rp-pwa-view-status{font-size:.82rem!important;color:var(--muted)!important;min-height:0;margin:9px 0}
+.rp-pwa-menu-button{width:100%;margin-top:7px;justify-content:flex-start;text-align:left;text-decoration:none}
+@media(prefers-reduced-motion:reduce){.rp-pwa-settings-dialog{animation:none}}
+/* Avoid Chromium zoom/backdrop compositing artifacts while preserving the tinted glass surface. */
+:root[data-rp-scaled=true] .rp-pwa-dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-rp-scaled=true] .rp-pwa-settings-dialog{backdrop-filter:none;-webkit-backdrop-filter:none}
+.rp-pwa-view-status{overflow-wrap:anywhere}

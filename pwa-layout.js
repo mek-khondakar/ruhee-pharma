@@ -4,7 +4,7 @@
 const root=document.documentElement;
 const native=window.matchMedia.bind(window);
 const app=()=>native('(display-mode: standalone)').matches||native('(display-mode: fullscreen)').matches||navigator.standalone===true;
-const supported=['auto','mobile','desktop'], key='ruhee-pwa-layout-v2-'+(app()?'app':'browser');
+const supported=['auto','mobile','desktop'], key='ruhee-pwa-layout-v2-'+(app()||root.dataset.rpAppPath==='true'?'app':'browser');
 let mode='auto';try{const saved=localStorage.getItem(key);if(supported.includes(saved))mode=saved}catch{}
 const queries=new Map(), mediaRules=new Map();
 let effective=0, lastRaw=0;
@@ -55,7 +55,7 @@ function sync(){
  lastRaw=raw;effective=target(raw);
  const ratio=raw/effective;
  // Only apply zoom when the selected layout differs from the actual browser viewport.
- root.style.zoom=effective===raw?'':String(ratio);
+ root.style.zoom=effective===raw?'':String(ratio);root.style.setProperty('--rp-view-height',Math.floor(window.innerHeight/ratio)+'px');
  root.dataset.rpScaled=String(effective!==raw);
  root.dataset.rpView=effective<=800?'mobile':'desktop';
  root.dataset.rpViewMode=mode;

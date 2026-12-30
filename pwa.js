@@ -11,7 +11,7 @@
  const appBase=new URL('app/',publicBase);
  const publicPage=new URL(location.pathname.endsWith('products.html')?'products.html':'./',publicBase);
  const display=matchMedia('(display-mode: standalone)'), fullscreen=matchMedia('(display-mode: fullscreen)');
- let promptEvent=null, installed=false, registration=null, updating=false, offlineNote=false, backOnline=false, lastCheck=0;
+ let promptEvent=null, installed=false, registration=null, updating=false, offlineNote=false, backOnline=false, lastCheck=0,dismissedWorker=null,downloading=false;
  const isInstalled=()=>installed||display.matches||fullscreen.matches||navigator.standalone===true;
  // Existing installations can migrate to the new scope; the OS may still require a one-time reinstall.
  if(!inAppPath&&isInstalled()){const next=new URL(location.pathname.endsWith('products.html')?'products.html':'./',appBase);next.search=location.search;next.hash=location.hash;location.replace(next.href);return}
@@ -26,7 +26,7 @@
  const controls=make('div','rp-pwa-controls');controls.append(install,settings);
  const network=make('div','rp-pwa-notice');network.id='rpPwaNetwork';network.setAttribute('role','status');network.hidden=true;
  const update=make('div','rp-pwa-notice');update.id='rpPwaUpdate';update.hidden=true;update.setAttribute('role','status');
- const updateText=make('div');const updateBtn=make('button','rp-pwa-button rp-pwa-update');updateBtn.type='button';updateBtn.id='rpPwaApplyUpdate';update.append(updateText,updateBtn);
+ const updateText=make('div');const updateBtn=make('button','rp-pwa-button rp-pwa-update');updateBtn.type='button';updateBtn.id='rpPwaApplyUpdate';const dismiss=make('button','rp7-dismiss','×');dismiss.type='button';dismiss.onclick=()=>{dismissedWorker=registration?.waiting;update.hidden=true};update.append(updateText,updateBtn,dismiss);
  actions.append(network,update,controls);document.body.append(actions);
  const dialog=make('dialog','rp-pwa-dialog');dialog.id='rpPwaDialog';dialog.setAttribute('aria-labelledby','rpPwaTitle');
  const heading=make('div','rp-pwa-dialog-heading'), brand=make('img');brand.src='assets/app-icon-192.png';brand.alt='';brand.width=52;brand.height=52;
@@ -42,7 +42,7 @@
  const refresh=make('button','rp-pwa-button rp-pwa-menu-button'),check=make('button','rp-pwa-button rp-pwa-menu-button'),openBrowser=make('a','rp-pwa-button rp-pwa-menu-button'),share=make('button','rp-pwa-button rp-pwa-menu-button'),copyLink=make('button','rp-pwa-button rp-pwa-menu-button');
  for(const button of [refresh,check,share,copyLink])button.type='button';
  openBrowser.target='_blank';openBrowser.rel='noopener noreferrer';openBrowser.href=publicPage.href;
- settingsDialog.append(settingsHead,viewTitle,views,viewStatus,refresh,check,openBrowser,share,copyLink,settingsStatus);document.body.append(settingsDialog);
+ const connection=make('p','rp7-status'),version=make('p','rp7-version'),download=make('button','rp-pwa-button rp-pwa-menu-button');download.type='button';const progress=make('p','rp-pwa-view-status');progress.setAttribute('role','status');settingsDialog.append(settingsHead,viewTitle,views,viewStatus,connection,version,refresh,check,download,progress,openBrowser,share,copyLink,settingsStatus);document.body.append(settingsDialog);
  const sc=()=>document.documentElement.lang==='fr'?{title:'Paramètres de l’application',view:'Affichage',auto:'Auto',mobile:'Mobile',desktop:'Ordinateur',using:'Vue actuelle :',refresh:'Actualiser',check:'Rechercher une mise à jour',browser:'Ouvrir dans le navigateur',share:'Partager le site',copyLink:'Copier le lien',save:'Enregistrez vos formulaires avant d’actualiser.',checking:'Recherche en cours…',current:'Aucune nouvelle mise à jour détectée.',available:'Mise à jour prête. Fermez les paramètres pour continuer.',failed:'Impossible de vérifier. Réessayez en ligne.',copied:'Lien copié.',shareError:'Copiez le lien depuis le navigateur.',browserHint:'Si le lien revient dans l’application, copiez-le et ouvrez Chrome.'}:{title:'App settings',view:'Display mode',auto:'Auto',mobile:'Mobile',desktop:'Desktop',using:'Current view:',refresh:'Refresh app',check:'Check for updates',browser:'Open in browser',share:'Share website',copyLink:'Copy website link',save:'Save unfinished forms before refreshing.',checking:'Checking…',current:'No new update detected.',available:'Update ready. Close settings to continue.',failed:'Unable to check. Try again online.',copied:'Link copied.',shareError:'Copy the link from your browser.',browserHint:'If the link opens the app again, copy the link and open Chrome manually.'};
  settings.onclick=()=>{settingsStatus.textContent='';render();settingsDialog.showModal()};
  settingsClose.onclick=()=>settingsDialog.close();
@@ -51,14 +51,16 @@
  openBrowser.addEventListener('click',()=>{settingsStatus.textContent=sc().browserHint});
  copyLink.onclick=async()=>{try{await navigator.clipboard.writeText(publicBase.href);settingsStatus.textContent=sc().copied}catch{settingsStatus.textContent=publicBase.href}};
  share.onclick=async()=>{const url=publicBase.href;try{if(navigator.share){await navigator.share({title:'Ruhee Pharma',url});return}await navigator.clipboard.writeText(url);settingsStatus.textContent=sc().copied}catch(e){if(e.name!=='AbortError')settingsStatus.textContent=sc().shareError}};
- check.onclick=async()=>{settingsStatus.textContent=sc().checking;check.disabled=true;try{if(!registration||!navigator.onLine)throw Error();await registration.update();showUpdate();settingsStatus.textContent=registration.waiting?sc().available:registration.installing?sc().checking:sc().current;if(registration.installing){const worker=registration.installing;worker.addEventListener('statechange',()=>{if(worker.state==='installed'){showUpdate();settingsStatus.textContent=sc().available}else if(worker.state==='redundant')settingsStatus.textContent=sc().failed})}}catch{settingsStatus.textContent=sc().failed}finally{check.disabled=false}};
+ check.onclick=async()=>{settingsStatus.textContent=sc().checking;check.disabled=true;try{if(!registration||!navigator.onLine)throw Error();await registration.update();dismissedWorker=null;showUpdate();settingsStatus.textContent=registration.waiting?sc().available:registration.installing?sc().checking:sc().current;if(registration.installing){const worker=registration.installing;worker.addEventListener('statechange',()=>{if(worker.state==='installed'){showUpdate();settingsStatus.textContent=sc().available}else if(worker.state==='redundant')settingsStatus.textContent=sc().failed})}}catch{settingsStatus.textContent=sc().failed}finally{check.disabled=false}};
+ const extra=()=>document.documentElement.lang==='fr'?{dismiss:'Masquer la mise à jour',online:'En ligne',offline:'Hors ligne',version:'Version du site 7.0 · PWA 3.1',download:'Enregistrer le catalogue hors ligne',preparing:'Préparation du catalogue…',saved:'Images enregistrées : ',failed:'Téléchargement indisponible. Réessayez en ligne.',update:'Mettre à jour'}:{dismiss:'Dismiss update',online:'Online',offline:'Offline',version:'Website 7.0 · PWA 3.1',download:'Save catalogue for offline use',preparing:'Preparing catalogue…',saved:'Images saved: ',failed:'Download unavailable. Try again online.',update:'Update now'};
+ download.onclick=()=>{if(downloading||!navigator.onLine||!registration?.active)return;downloading=true;progress.textContent=extra().preparing;render();registration.active.postMessage({type:'RUHEE_CACHE_CATALOGUE'});setTimeout(()=>{if(downloading){downloading=false;progress.textContent=extra().failed;render()}},120000)};
  const platform=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Android/i.test(navigator.userAgent)?'android':'desktop';
  function render(){
    const c=l(),t=sc(),layout=window.RuheeLayout;settings.setAttribute('aria-label',t.title);settings.title=t.title;settingsTitle.textContent=t.title;settingsClose.setAttribute('aria-label',c.close);viewTitle.textContent=t.view;views.setAttribute('aria-label',t.view);for(const b of viewButtons){b.textContent=t[b.dataset.mode];b.setAttribute('aria-pressed',String((layout?.mode||'auto')===b.dataset.mode))}viewStatus.textContent=t.using+' '+t[layout?.view||'desktop'];refresh.textContent=t.refresh;check.textContent=t.check;openBrowser.textContent=t.browser;share.textContent=t.share;copyLink.textContent=t.copyLink;
    label.textContent=c.install;install.setAttribute('aria-label',c.install);install.hidden=isInstalled();
    nativeInstall.textContent=c.install;nativeInstall.hidden=!promptEvent||isInstalled();title.textContent=c.title;close.setAttribute('aria-label',c.close);done.textContent=c.done;intro.textContent=c.intro;
    steps.replaceChildren(...c[platform()].map(s=>make('li','',s)));hint.textContent=c.unavailable;
-   updateText.textContent=c.update+' — '+c.updateInfo;updateBtn.textContent=c.apply;
+   updateText.textContent=c.update;updateText.title=c.updateInfo;updateBtn.textContent=c.apply;dismiss.setAttribute('aria-label',extra().dismiss);dismiss.title=extra().dismiss;connection.dataset.offline=String(!navigator.onLine||offlineNote);connection.textContent=(!navigator.onLine||offlineNote)?extra().offline:extra().online;version.textContent=extra().version;download.textContent=extra().download;download.disabled=downloading||!navigator.onLine||!registration?.active;
    network.hidden=!offlineNote&&!backOnline;network.textContent=offlineNote?c.offline:backOnline?c.online:'';
    const footer=document.getElementById('installLink');if(footer){footer.hidden=isInstalled();footer.setAttribute('aria-label',c.install)}
  }
@@ -75,16 +77,16 @@
  const setOffline=()=>{offlineNote=true;backOnline=false;render()};
  const setOnline=()=>{if(offlineNote){offlineNote=false;backOnline=true;render();setTimeout(()=>{backOnline=false;render()},6000)}checkUpdates()};
  window.addEventListener('offline',setOffline);window.addEventListener('online',setOnline);offlineNote=!navigator.onLine;
- function showUpdate(){if(registration?.waiting&&navigator.serviceWorker.controller)update.hidden=false}
+ function showUpdate(){update.hidden=!(registration?.waiting&&navigator.serviceWorker.controller&&registration.waiting!==dismissedWorker)}
  async function checkUpdates(){if(!registration||!navigator.onLine||Date.now()-lastCheck<60000)return;lastCheck=Date.now();try{await registration.update();showUpdate()}catch{}}
  if('serviceWorker' in navigator&&window.isSecureContext){
    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-     registration=reg;showUpdate();const watch=()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate()})};watch();reg.addEventListener('updatefound',watch);navigator.serviceWorker.controller?.postMessage({type:'RUHEE_STATUS'});checkUpdates();
+     registration=reg;showUpdate();render();const watch=()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate()})};watch();reg.addEventListener('updatefound',watch);navigator.serviceWorker.controller?.postMessage({type:'RUHEE_STATUS'});checkUpdates();
    }).catch(()=>{});
-   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating){updating=false;location.reload()}else{update.hidden=true}});
-   navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='RUHEE_OFFLINE')setOffline()});
+   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating){updating=false;location.reload()}else{update.hidden=true;render()}});
+   navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='RUHEE_OFFLINE')setOffline();if(e.data?.type==='RUHEE_CACHE_PROGRESS'){progress.textContent=extra().saved+e.data.done+' / '+e.data.total;if(e.data.finished){downloading=false;render()}}});
  }
- updateBtn.addEventListener('click',()=>{if(!registration?.waiting)return;updating=true;updateBtn.disabled=true;registration.waiting.postMessage({type:'RUHEE_ACTIVATE'});setTimeout(()=>{if(updating){updating=false;updateBtn.disabled=false}},12000)});
+ updateBtn.addEventListener('click',()=>{if(!registration?.waiting)return;if(!confirm(sc().save))return;updating=true;updateBtn.disabled=true;registration.waiting.postMessage({type:'RUHEE_ACTIVATE'});setTimeout(()=>{if(updating){updating=false;updateBtn.disabled=false}},12000)});
  window.addEventListener('resize',render,{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdates()});
  render();

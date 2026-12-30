@@ -3,8 +3,9 @@
 const IS_APP=new URL(self.location.href).pathname.endsWith('/app/sw.js');
 const ROOT=new URL(IS_APP?'../':'./',self.location.href), APP=new URL('app/',ROOT);
 const PREFIX=ROOT.pathname, APP_PREFIX=APP.pathname;
-const CACHE=IS_APP?'ruhee63-app-v630':'ruhee62-public-v630';
-const SHELL=['index.html','products.html','offline.html','manifest.webmanifest','pwa.css?v=3','pwa.js?v=3','pwa-layout.js?v=2','style.css?v=6.2.6','split.css?v=6.2.0','glass-nav.css?v=6.2.4','contact-motion.css?v=6.2.0','v6-ui.css?v=6.2.0','premium-ui.css?v=6.2.0','premium-ui.css?v=6.2.2','ruhee-api-config.js?v=6.2.0','ruhee-api-client.js?v=6.2.0','home-split.js?v=6.2.0','app-1.js?v=6.2.0','app-1.js?v=6.2.1','app-2.js?v=6.2.0','public-enterprise.js?v=6.2.0','glass-nav.js?v=6.2.5','hero-families.js?v=6.2.0','hero-slider.js?v=6.2.0','site-customization.js?v=6.2.0','contact-motion.js?v=6.2.0','v6-ui.js?v=6.2.1','premium-ui.js?v=6.2.0','premium-ui.js?v=6.2.1','assets/logo.png','assets/app-icon-192.png','assets/app-icon-512.png','assets/app-icon-maskable.png','assets/apple-touch-icon.png','assets/ruhee-team-hd.webp','assets/ruhee-distribution-hd.webp','assets/scene-3.webp','assets/warehouse-illustration.webp',...['runate','rucef','ke-cort','eye-drops','amcar','sitamet'].map(x=>'assets/hero-family-'+x+'.webp')];
+const CACHE=IS_APP?'ruhee63-app-v700':'ruhee62-public-v700';
+const PHOTOS=["assets/product-allerdine-1.webp","assets/product-amcar-10-1.webp","assets/product-amcar-5-1.webp","assets/product-amcar-p-1.webp","assets/product-amcar-t-1.webp","assets/product-clavumox-1-2-g-1.webp","assets/product-clavumox-1000-mg-1.webp","assets/product-clavumox-457-mg-1.webp","assets/product-clavumox-625-mg-1.webp","assets/product-dapamet-1.webp","assets/product-fixe-200-1.webp","assets/product-fixe-400-1.webp","assets/product-flodex-1.webp","assets/product-flox-1.webp","assets/product-glimimet-1.webp","assets/product-ke-cort-40-mg-ml-1.webp","assets/product-ke-cort-80-mg-2-ml-1.webp","assets/product-met-500-1.webp","assets/product-norplaq-75-1.webp","assets/product-prednicort-1.webp","assets/product-robo-plus-1.webp","assets/product-rosopt-1.webp","assets/product-rucef-1-g-1.webp","assets/product-rucef-1-g-2.webp","assets/product-rucef-1-g-3.webp","assets/product-rucef-s-1-5-g-1.webp","assets/product-rucef-s-1-5-g-2.webp","assets/product-rucef-s-1-5-g-3.webp","assets/product-rucef-s-750-mg-1.webp","assets/product-rucef-s-750-mg-2.webp","assets/product-rucef-s-750-mg-3.webp","assets/product-rumelol-1.webp","assets/product-runate-120-mg-1.jpg","assets/product-runate-150-mg-1.jpg","assets/product-runate-180-mg-1.jpg","assets/product-runate-240-mg-1.jpg","assets/product-runate-30-mg-1.jpg","assets/product-runate-60-mg-1.jpg","assets/product-runate-90-mg-1.jpg","assets/product-runather-dp-1.webp","assets/product-runather-junior-1.webp","assets/product-sitamet-1.webp","assets/product-tropine-1.webp","assets/product-xalanop-1.webp","assets/product-xtra-cool-40-1.webp"];
+const SHELL=['index.html','products.html','offline.html','ux7.css?v=7.0','ux7.js?v=7.0','manifest.webmanifest','pwa.css?v=7.0','pwa.js?v=3.1','pwa-layout.js?v=7.0','style.css?v=6.2.6','split.css?v=6.2.0','glass-nav.css?v=6.2.4','contact-motion.css?v=6.2.0','v6-ui.css?v=6.2.0','premium-ui.css?v=6.2.0','premium-ui.css?v=6.2.2','ruhee-api-config.js?v=6.2.0','ruhee-api-client.js?v=6.2.0','home-split.js?v=6.2.0','app-1.js?v=7.0','app-2.js?v=7.0','public-enterprise.js?v=6.2.0','glass-nav.js?v=6.2.5','hero-families.js?v=6.2.0','hero-slider.js?v=6.2.0','site-customization.js?v=6.2.0','contact-motion.js?v=7.0','v6-ui.js?v=6.2.1','premium-ui.js?v=6.2.0','premium-ui.js?v=6.2.1','assets/logo.png','assets/app-icon-192.png','assets/app-icon-512.png','assets/app-icon-maskable.png','assets/apple-touch-icon.png','assets/ruhee-team-hd.webp','assets/ruhee-distribution-hd.webp','assets/scene-3.webp','assets/warehouse-illustration.webp',...['runate','rucef','ke-cort','eye-drops','amcar','sitamet'].map(x=>'assets/hero-family-'+x+'.webp')];
 const shellURLs=SHELL.map(x=>new URL(x,ROOT).href), shellPaths=new Set(shellURLs.map(x=>new URL(x).pathname));
 const offlineClients=new Set();
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(shellURLs))));
@@ -12,9 +13,17 @@ self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=
 self.addEventListener('message',event=>{
  const source=event.source;
  if(!source?.url||!source.url.startsWith(IS_APP?APP.href:ROOT.href))return;
+ if(event.data?.type==='RUHEE_CACHE_CATALOGUE')event.waitUntil(cacheCatalogue(source));
  if(event.data?.type==='RUHEE_ACTIVATE')event.waitUntil(self.skipWaiting());
  if(event.data?.type==='RUHEE_STATUS'&&offlineClients.has(source.id))source.postMessage({type:'RUHEE_OFFLINE'});
 });
+let caching=null;
+async function cacheCatalogue(source){
+ const send=(done,total,finished)=>source.postMessage({type:'RUHEE_CACHE_PROGRESS',done,total,finished});
+ if(caching){await caching.catch(()=>{});const cache=await caches.open(CACHE);let done=0;for(const path of PHOTOS)if(await cache.match(new URL(path,ROOT).href))done++;send(done,PHOTOS.length,true);return}
+ caching=(async()=>{const cache=await caches.open(CACHE);let done=0;for(let i=0;i<PHOTOS.length;i+=5){await Promise.all(PHOTOS.slice(i,i+5).map(async path=>{const key=new URL(path,ROOT).href;try{if(!await cache.match(key)){const response=await fetch(key);if(!response.ok||!/^image\//i.test(response.headers.get('Content-Type')||'')||response.headers.get('cache-control')?.includes('no-store'))return;await cache.put(key,response)}done++}catch{}}));send(done,PHOTOS.length,false)}send(done,PHOTOS.length,true)})();
+ try{await caching}catch{send(0,PHOTOS.length,true)}finally{caching=null}
+}
 const isProduct=path=>/^product-[a-z0-9-]+\.html$/.test(path);
 const isPage=path=>['','index.html','products.html','offline.html'].includes(path)||isProduct(path);
 const isAsset=path=>path.startsWith('assets/')&&/\.(?:png|jpe?g|webp|svg|ico|woff2?|avif)$/i.test(path);
@@ -58,6 +67,7 @@ self.addEventListener('fetch',event=>{
   try{
    // App paths are virtual aliases for public files, not duplicate content.
    const response=await fetch(r.proxied?r.mapped.href:request);
+   if(response.ok&&r.navigation){const id=event.resultingClientId||event.clientId;if(id)offlineClients.delete(id)}
    if(response.ok&&response.type!=='opaque'&&!response.headers.get('cache-control')?.includes('no-store')){
     const safe=r.navigation?!url.search:!url.search||shellURLs.includes(key);
     if(safe)try{await cache.put(key,response.clone())}catch{}

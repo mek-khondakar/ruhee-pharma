@@ -21,13 +21,13 @@
  const setResult=(kind,reference='')=>{result=kind;ref=reference;status.hidden=!kind;refresh()};
  new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  const ready=location.protocol!=='file:'&&!!window.RuheeBackend;
- direct.disabled=!ready;refresh();if(!ready)setResult('offline');
+ const syncOnline=()=>{if(state==='idle')direct.disabled=!ready||!navigator.onLine};window.addEventListener('online',syncOnline);window.addEventListener('offline',syncOnline);syncOnline();refresh();if(!ready)setResult('offline');
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  form.addEventListener('submit',async e=>{
    if(e.submitter&&e.submitter!==direct)return; // existing mailto and WhatsApp paths unchanged
    e.preventDefault();e.stopImmediatePropagation();
-   if(!ready||state!=='idle')return;
+   if(!ready||!navigator.onLine||state!=='idle')return;
    const [name,company,email,subject,message]=inputs.map(x=>x.value.trim());
    if(name.length<2||!subject||message.length<5){setResult('invalid');return}
    const body={topic:'general',name,email,message:'Subject: '+subject+(company?'\nCompany: '+company:'')+'\n\n'+message};
@@ -41,10 +41,10 @@
      if(!response.ok){setResult(response.status===429?'rate':response.status===400?'invalid':'error');return}
      const data=await response.json();
      if(typeof data.reference!=='string'||!/^IN-[A-Z0-9]+$/i.test(data.reference))throw Error('Missing receipt');
-     window.RuheeBackend.complete('inquiry');state='success';form.classList.add('is-success');overlay.querySelector('.transfer-icon').textContent='✓';setResult('receipt',data.reference);form.reset();
+     window.RuheeBackend.complete('inquiry');state='success';form.classList.add('is-success');overlay.querySelector('.transfer-icon').textContent='✓';setResult('receipt',data.reference);form.reset();window.RuheeDrafts?.clear('contact');
      if(!reduced())await wait(900);
    }catch{setResult('error')}
-   finally{clearTimeout(timeout);state='idle';form.classList.remove('is-sending','is-success');overlay.hidden=true;form.removeAttribute('aria-busy');for(const b of buttons)b.disabled=false;for(const i of inputs)i.readOnly=false;refresh();status.focus?.({preventScroll:true})}
+   finally{clearTimeout(timeout);state='idle';form.classList.remove('is-sending','is-success');overlay.hidden=true;form.removeAttribute('aria-busy');for(const b of buttons)b.disabled=false;for(const i of inputs)i.readOnly=false;syncOnline();refresh();status.focus?.({preventScroll:true})}
  },true);
 })();
 

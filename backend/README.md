@@ -1,7 +1,8 @@
 # Ruhee Pharma 5.2 — Backend & Website Editor
 
-## Current hosting status
-The existing GitHub Pages URL is a static public site. **No backend service or production database is deployed yet.** Staff login, database changes and published edits work on the Node.js server, not on GitHub Pages. The existing GitHub Pages homepage, separate catalogue and glass navigation remain functional as a static fallback.
+## Scope
+
+This guide covers the optional Node.js and SQLite server. The public GitHub Pages client is configured for [Supabase](../supabase/README.md). The two databases are independent. See [environment selection](../ruhee-api-client.js).
 
 ## Run locally (Node.js 24+)
 From the repository root:
@@ -11,7 +12,7 @@ From the repository root:
 4. Select **Website editor**. Update branding, contact, theme, optional sections or English/French page copy; **Save draft**, then **Publish saved draft**. Preview the result on the server's public homepage. Restore a previous publication as a draft if needed.
 5. Product library manages products, Category editor manages categories, Inventory manages recorded stock; use Content & news for bilingual published content. Changes persist in SQLite. New categories use indexed URLs; existing category URLs remain valid.
 
-## Production checklist (not yet deployed)
+## Checklist for a separate Node deployment
 Choose a Node.js 24 / container host with persistent storage and HTTPS. Deploy the entire repository, not only the backend folder. Configure:
 - `HOST=0.0.0.0`, provider-supplied `PORT` (default 8080).
 - `RUHEE_DATA_DIR` on a **private durable volume** with read/write access only for the application user. SQLite WAL requires one instance with a suitable local persistent filesystem; do not run multiple replicas against an ephemeral disk.

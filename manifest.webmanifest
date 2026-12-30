@@ -1,1 +1,21 @@
-{"name": "Ruhee Pharma", "short_name": "Ruhee Pharma", "start_url": "./", "display": "standalone", "background_color": "#f5f8fa", "theme_color": "#082f49", "icons": [{"src": "assets/logo.png", "sizes": "any", "type": "image/png"}]}
+{
+  "id": "./",
+  "name": "Ruhee Pharma",
+  "short_name": "Ruhee Pharma",
+  "description": "Pharmaceutical catalogue and professional business enquiries.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#081723",
+  "theme_color": "#082f49",
+  "prefer_related_applications": false,
+  "icons": [
+    {"src":"assets/app-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/app-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"assets/app-icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Product catalogue","short_name":"Products","url":"products.html","icons":[{"src":"assets/app-icon-192.png","sizes":"192x192"}]},
+    {"name":"Contact Ruhee Pharma","short_name":"Contact","url":"./#contact"}
+  ]
+}

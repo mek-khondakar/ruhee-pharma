@@ -38,3 +38,36 @@
 :where(button,a,input,select,textarea):focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.product-photo.rp7-loading,.gallery-image.rp7-loading{animation:none}.product-photo img,.rp-pwa-button{transition:none!important}}
 @media print{.rp7-draft,.rp7-status,.rp7-version{display:none!important}}
+
+/* Compact, centered public contact section; keep the catalogue and other sections unchanged. */
+#contact{padding-block:clamp(32px,4vw,48px)}
+#contact .section-head{gap:10px;margin-bottom:18px}
+#contact .section-head h2{font-size:clamp(1.45rem,2.3vw,2rem)}
+#contact .contact-layout{gap:16px;align-items:start}
+#contact .contact-layout :is(.contact-card,.enquiry){padding:16px;border-radius:14px;min-width:0}
+#contact .contact-layout .contact-card{align-self:start;justify-content:flex-start}
+#contact .contact-line{margin:0 0 10px}
+#contact .contact-line>div{min-width:0;overflow-wrap:anywhere}
+#contact .rp61-contact-links{margin-top:12px;padding-top:10px}
+#contact #enquiryForm{gap:8px}
+#contact #enquiryForm .two{gap:9px}
+#contact #enquiryForm .field>textarea{min-height:78px;padding:8px 10px;resize:vertical}
+#contact #enquiryForm .form-note{font-size:.79rem;line-height:1.45}
+@media screen and (min-width:801px){
+ :root:not([data-rp-view=mobile]) #contact>.container{width:min(960px,calc(100% - 48px))}
+ :root:not([data-rp-view=mobile]) #contact .contact-layout{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+ :root:not([data-rp-view=mobile]) #contact #enquiryForm .field>input{min-height:39px;padding:7px 10px;font-size:.9rem}
+ :root:not([data-rp-view=mobile]) #contact #enquiryForm .direct-send{min-height:41px;padding:8px 12px;font-size:.9rem}
+ :root:not([data-rp-view=mobile]) #contact #enquiryForm .enquiry-actions .secondary{min-height:39px;padding:7px 10px;font-size:.82rem}
+}
+:root[data-rp-view=mobile] #contact .contact-layout{grid-template-columns:minmax(0,1fr)}
+/* Do not let full-width text-input styles stretch a native draft checkbox. */
+.rp7-draft{justify-content:space-between;gap:5px 10px;padding:3px 0;min-width:0}
+:is(#enquiryForm,.rp-cart-form) .rp7-draft label{display:inline-flex;align-items:center;flex:1 1 auto;min-width:0;width:auto;gap:7px;line-height:1.35;cursor:pointer}
+:is(#enquiryForm,.rp-cart-form) .rp7-draft label span{min-width:0;white-space:normal;overflow-wrap:normal}
+:is(#enquiryForm,.rp-cart-form) .rp7-draft input[type="checkbox"]{appearance:auto;inline-size:17px;block-size:17px;width:17px;height:17px;min-width:17px;max-width:17px;min-height:17px;max-height:17px;padding:0;margin:0;flex:0 0 17px;accent-color:var(--brand);cursor:pointer}
+:is(#enquiryForm,.rp-cart-form) .rp7-draft button{flex:0 0 auto;width:auto;white-space:nowrap;min-height:34px;padding:5px 9px;margin:0;font-size:.76rem}
+@media (max-width:800px), (pointer:coarse){
+ :is(#enquiryForm,.rp-cart-form) .rp7-draft label,:is(#enquiryForm,.rp-cart-form) .rp7-draft button{min-height:44px}
+ #contact #enquiryForm .field>input,#contact #enquiryForm .enquiry-actions .button{min-height:44px}
+}

@@ -39,7 +39,7 @@ function setupDraft(form,key){
  clearBtn.onclick=()=>{clear(key);check.checked=false};
  form.addEventListener('input',save);form.addEventListener('change',save);
  form.addEventListener('reset',()=>clear(key));
- const localize=()=>{caption.textContent=tr('Keep draft in this tab until closed','Conserver le brouillon dans cet onglet');clearBtn.textContent=tr('Forget draft','Effacer le brouillon');};
+ const localize=()=>{caption.textContent=tr('Save draft in this tab','Garder le brouillon dans cet onglet');label.title=tr('Keep draft in this tab until closed','Conserver le brouillon dans cet onglet jusqu’à sa fermeture');clearBtn.textContent=tr('Forget draft','Effacer le brouillon');clearBtn.title=tr('Remove the saved draft; keep the current form fields','Supprimer le brouillon enregistré sans effacer les champs actuels');};
  forms.set(form,{localize});localize()
 }
 function scan(){scanImages();setupDraft(document.querySelector('#enquiryForm'),'contact');setupDraft(document.querySelector('.rp-cart-form'),'quote')}

@@ -32,17 +32,32 @@ body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Ari
 @media(max-width:560px){.hero-inner{grid-template-columns:1fr}.hero-copy{padding:28px 22px}.hero-art{min-height:285px}.v5-grid{grid-template-columns:1fr}.v5-wide{grid-column:auto}.v5-panel{padding:19px}.v5-actions .button{flex:1 1 100%;font-size:.75rem;padding:6px 4px}.v5-toolbar .button{flex:1}.v5-row{gap:7px}.v5-row img{width:45px}.v5-dialog-content{padding:16px}.stat strong{font-size:1.55rem}}
 @media print{.v5-bottom,.v5-toolbar,.v5-dialog{display:none!important}}
 
-/* Fluid public desktop layout: align all sections while keeping mobile unchanged.
-   Maintain a readable maximum on ultrawide monitors and at least 24px per side. */
+/* Portfolio-aligned public desktop frame: centered gutters, compact catalogue cards.
+   Keep existing mobile/tablet layouts and the explicit List view unchanged. */
 @media screen and (min-width:1100px){
   :is(.corporate-home,.catalogue-page) .container{
-    width:min(1760px,96%,calc(100% - 48px));
+    width:min(1180px,92%);
   }
-}
-
-/* Adapt desktop gutters gradually from 2% to 4% per side on wider displays. */
-@media screen and (min-width:1440px){
-  :is(.corporate-home,.catalogue-page) .container{
-    width:min(1760px,calc(100% - clamp(58px,calc(20vw - 230px),8vw)));
+  .catalogue-page .product-grid:not(.list){
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+  }
+  .catalogue-page .product-grid:not(.list) .product-card{
+    min-width:0;
+    border-radius:12px;
+  }
+  .catalogue-page .product-grid:not(.list) .product-photo{
+    padding:6px;
+  }
+  .catalogue-page .product-grid:not(.list) .product-info{
+    padding:13px;
+  }
+  .catalogue-page .product-grid:not(.list) .product-info h3{
+    font-size:1rem;
+  }
+  .catalogue-page .product-grid:not(.list) .product-info > .button{
+    min-height:40px;
+    font-size:.82rem;
+    padding:8px 10px;
   }
 }

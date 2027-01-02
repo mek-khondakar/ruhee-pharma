@@ -36,3 +36,9 @@
 :root[data-rp-scaled=true] .rp-pwa-dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
 :root[data-rp-scaled=true] .rp-pwa-settings-dialog{backdrop-filter:none;-webkit-backdrop-filter:none}
 .rp-pwa-view-status{overflow-wrap:anywhere}
+
+/* Keep app controls available while hiding only installation actions. */
+#installLink[hidden],#rpPwaInstall[hidden]{display:none!important}
+@media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui),(display-mode:window-controls-overlay){
+ #installLink,#rpPwaInstall{display:none!important}
+}

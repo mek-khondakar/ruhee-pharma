@@ -37,9 +37,9 @@
     }
     function showPublications(){
       const container=document.getElementById('publicContent');if(!home||!container||!publications.length)return;
-      container.replaceChildren(...publications.map(p=>{
+      container.closest("article").hidden=false;container.replaceChildren(...publications.map(p=>{
         const article=document.createElement('article');article.className='v5-panel';
-        const h=document.createElement('h3'),body=document.createElement('p');h.textContent=lang==='fr'?p.titleFr:p.titleEn;body.textContent=lang==='fr'?p.bodyFr:p.bodyEn;article.append(h,body);return article;
+        const h=document.createElement('h3'),body=document.createElement('p');h.textContent=lang==='fr'?(p.titleFr||'').replace(/^\[\w+\] /,''):p.titleEn.replace(/^\[\w+\] /,'');body.textContent=lang==='fr'?p.bodyFr:p.bodyEn;article.append(h,body);return article;
       }));
     }
     localize=function(){previousLocalize();branding();appearance();showPublications()};
@@ -59,8 +59,8 @@
         a.dataset.categoryIndex=String(i);if(!original[i])a.href='products.html?category='+i;return a
       }));
       document.getElementById('totalProducts').textContent=full.products.length;
-      document.querySelector('.stats .stat:nth-child(2) strong').textContent=full.categories.length;
-      catalogue=full.products;}publications=pubs;
+      document.querySelector('.stats .stat:nth-child(2) strong').textContent=counts.filter(Boolean).length;
+      catalogue=full.products;}publications=pubs;window.dispatchEvent(new CustomEvent('ruhee8',{detail:{items:catalogue,posts:pubs}}));
       for(const [id,action] of [['partnerReg6','register'],['partnerTrack6','partnerTrack'],['inquiry6','inquiry']]){
         const b=document.getElementById(id);if(b)b.onclick=()=>location.assign('products.html?action='+action);
       }

@@ -57,11 +57,11 @@ with tempfile.TemporaryDirectory() as tmp:
    assert req(public,page)
   # Check the public PWA shell and the separate /app/ bootstrap on the local server.
   resources = {
-   'text/javascript': ('pwa.js?v=3.1.1', 'pwa-layout.js?v=7.0', 'ux7.js?v=7.0',
+   'text/javascript': ('pwa.js?v=3.1.1', 'pwa-layout.js?v=7.0', 'ux7.js?v=7.0','product-live.js','corporate.js?v=8','corporate-data.js?v=8',
                        'hero-families.js?v=6.2.0', 'contact-motion.js?v=7.0',
                        'v6-ui.js?v=6.2.1', 'premium-ui.js?v=6.2.1', 'premium-ui.js?v=6.2.0',
                        'sw.js', 'app/bootstrap.js', 'app/sw.js'),
-   'text/css': ('pwa.css?v=7.0', 'ux7.css?v=7.0', 'contact-motion.css?v=6.2.0',
+   'text/css': ('pwa.css?v=7.0', 'ux7.css?v=7.0','corporate.css?v=8', 'contact-motion.css?v=6.2.0',
                 'v6-ui.css?v=6.2.0', 'premium-ui.css?v=6.2.2', 'premium-ui.css?v=6.2.0'),
    'text/html': ('offline.html', 'app/', 'app/index.html', 'app/products.html'),
    'application/manifest+json': ('manifest.webmanifest',),
